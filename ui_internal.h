@@ -346,8 +346,15 @@ typedef struct
 
 extern ui_Sched g_ui_sched;
 
-extern __thread __attribute__((tls_model("initial-exec"))) ui_Goro *ui_current_goro;
-extern __thread __attribute__((tls_model("initial-exec"))) ui_vCPU *ui_this_vcpu;
+/* TLS 模型：静态可执行文件用 initial-exec（最快，链接期偏移）；
+ * --shared 产物（-DIROHA_SHARED_LIB）用 global-dynamic，避免 dlopen
+ * 依赖 glibc 静态 TLS 余量（DP-2026-00035）。语义相同，仅寻址方式。 */
+#ifdef IROHA_SHARED_LIB
+#define UI_TLS_MODEL __attribute__((tls_model("global-dynamic")))
+#else
+#define UI_TLS_MODEL __attribute__((tls_model("initial-exec")))
+#endif
+extern __thread UI_TLS_MODEL ui_vCPU *ui_this_vcpu;
 
 extern void   ui_switch(void **from_rsp, void *to_rsp);
 extern void   ui_switch_defer(void **from_rsp, void *to_rsp,

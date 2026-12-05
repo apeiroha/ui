@@ -16,7 +16,7 @@
 
 ui_Sched g_ui_sched;
 
-__thread __attribute__((tls_model("initial-exec"))) ui_vCPU *ui_this_vcpu;
+__thread UI_TLS_MODEL ui_vCPU *ui_this_vcpu;
 
 /* I/O fairness yield mask: yield every (mask+1)th fast-path I/O.
  * 0 = disabled.  Override via env UI_YIELD_IO_MASK. */
