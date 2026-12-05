@@ -198746,7 +198746,4047 @@
           }
         }
       }
+    },
+    {
+      "id": "gh-47510199008",
+      "ref": "main",
+      "commit": "fbc962ee39bee0364cde4e9a0bafbc06302d7b79",
+      "short": "fbc962ee",
+      "commit_url": "https://github.com/apeiroha/ui/commit/fbc962ee39bee0364cde4e9a0bafbc06302d7b79",
+      "metrics": {
+        "bench_ui": {
+          "goroutine spawn+exit": 6372.45,
+          "goroutine spawn+exit (warm, pool hit)": 468.589,
+          "chan send+recv (buffered)": 13.491,
+          "chan try_send+recv": 13.61,
+          "mutex lock+unlock (uncontested)": 4.246,
+          "mutex trylock+unlock (uncontested)": 4.223,
+          "mutex contention spin (50 goros × 1000)": 50.598,
+          "mutex contention work (50 goros × 1000)": 855.395,
+          "mutex contention (50 goros × 100 iter)": 34.72,
+          "chan ping-pong (unbuffered, 2 goros)": 129.514,
+          "local fanout spawn+exit": 1641.67,
+          "rwlock read (single goro)": 4.327,
+          "rwlock read (4 goros, multi-vcpu)": 24.673,
+          "rwlock read (4 goros + writer)": 25.404,
+          "rwlock write (4 goros, multi-vcpu)": 17.737,
+          "select wait (1 channel)": 6.341,
+          "select wait (4 channels)": 13.357,
+          "select wait (16 channels)": 46.153,
+          "select wait (64 channels)": 179.352
+        },
+        "bench_ui_io": {
+          "ui_Read (always-available data)": 1826.45,
+          "POSIX read() (data not ready, park)": 17104.8,
+          "io_uring enter floor (1 SQE)": 541.327,
+          "io_uring enter floor (8 SQE)": 132.499,
+          "io_uring enter floor (64 SQE)": 78.528
+        },
+        "bench_stack": {
+          "goroutine spawn+exit (warm, MADV_FREE)": 2525.975,
+          "goroutine spawn+exit (warm, MADV_DONTNEED)": 3850.915,
+          "goroutine spawn+exit (warm, keep pages)": 701.736,
+          "goroutine spawn+exit (warm, 4MB budget)": 3336.785,
+          "stack pool RSS (MADV_FREE)": 14.746,
+          "stack pool RSS (MADV_DONTNEED)": 3.6,
+          "stack pool RSS (keep pages)": 21.445,
+          "VMA count (1000 goroutines)": 2022,
+          "goroutine spawn+exit (deep stack, 64KB)": 8383.615,
+          "stack pool RSS (deep stack, keep pages)": 217.981,
+          "stack pool RSS (deep stack, DONTNEED)": 3.23
+        },
+        "bench_idle": {
+          "idle CPU (UI_IDLE_WAIT_MS=10)": 8.904,
+          "idle CPU (UI_IDLE_WAIT_MS=100)": 1.669,
+          "idle CPU (UI_IDLE_WAIT_MS=1000)": 0.514
+        }
+      },
+      "stats": {
+        "bench_ui": {
+          "goroutine spawn+exit": {
+            "unit": "ns/op",
+            "n": 10000,
+            "samples": [
+              6231.05,
+              5903.89,
+              6425.77,
+              6294.72,
+              6415.85,
+              6342.23,
+              6268.01,
+              6144.39,
+              6320.38,
+              6333.4,
+              6528.41,
+              6402.67,
+              6545.06,
+              5970.18,
+              6419.47,
+              6520.33,
+              6635.81,
+              6410.54
+            ],
+            "min": 5903.89,
+            "p50": 6372.45,
+            "p95": 6558.673,
+            "max": 6635.81,
+            "mean": 6339.564,
+            "stdev": 189.528,
+            "cv_pct": 2.99,
+            "nsamples": 18
+          },
+          "goroutine spawn+exit (warm, pool hit)": {
+            "unit": "ns/op",
+            "n": 99840,
+            "samples": [
+              477.599,
+              433.068,
+              487.098,
+              399.244,
+              504.333,
+              473.186,
+              470.981,
+              472.219,
+              438.543,
+              427.9,
+              409.788,
+              432.279,
+              494.344,
+              492.619,
+              466.197,
+              482.896,
+              445.841,
+              465.018
+            ],
+            "min": 399.244,
+            "p50": 468.589,
+            "p95": 495.842,
+            "max": 504.333,
+            "mean": 459.62,
+            "stdev": 30.37,
+            "cv_pct": 6.608,
+            "nsamples": 18
+          },
+          "chan send+recv (buffered)": {
+            "unit": "ns/op",
+            "n": 100000,
+            "samples": [
+              13.561,
+              13.283,
+              13.618,
+              13.345,
+              13.5,
+              13.406,
+              13.442,
+              13.586,
+              13.773,
+              13.347,
+              13.94,
+              13.482,
+              13.987,
+              13.71,
+              13.478,
+              13.406,
+              13.578,
+              13.14
+            ],
+            "min": 13.14,
+            "p50": 13.491,
+            "p95": 13.947,
+            "max": 13.987,
+            "mean": 13.532,
+            "stdev": 0.218,
+            "cv_pct": 1.609,
+            "nsamples": 18
+          },
+          "chan try_send+recv": {
+            "unit": "ns/op",
+            "n": 100000,
+            "samples": [
+              13.61,
+              14.698,
+              14.363,
+              13.486,
+              13.611,
+              13.531,
+              14.115,
+              13.433,
+              13.457,
+              13.947,
+              13.336,
+              14.099,
+              13.4,
+              13.939,
+              13.791,
+              13.431,
+              14.189,
+              13.439
+            ],
+            "min": 13.336,
+            "p50": 13.61,
+            "p95": 14.413,
+            "max": 14.698,
+            "mean": 13.771,
+            "stdev": 0.393,
+            "cv_pct": 2.855,
+            "nsamples": 18
+          },
+          "mutex lock+unlock (uncontested)": {
+            "unit": "ns/op",
+            "n": 2000000,
+            "samples": [
+              4.346,
+              4.25,
+              4.349,
+              4.234,
+              4.348,
+              4.263,
+              4.255,
+              4.248,
+              4.255,
+              4.239,
+              4.259,
+              4.239,
+              4.239,
+              4.234,
+              4.244,
+              4.233,
+              4.242,
+              4.237
+            ],
+            "min": 4.233,
+            "p50": 4.246,
+            "p95": 4.348,
+            "max": 4.349,
+            "mean": 4.262,
+            "stdev": 0.04,
+            "cv_pct": 0.947,
+            "nsamples": 18
+          },
+          "mutex trylock+unlock (uncontested)": {
+            "unit": "ns/op",
+            "n": 2000000,
+            "samples": [
+              4.306,
+              4.219,
+              4.222,
+              4.213,
+              4.249,
+              4.242,
+              4.296,
+              4.241,
+              4.304,
+              4.213,
+              4.298,
+              4.196,
+              4.223,
+              4.223,
+              4.211,
+              4.212,
+              4.207,
+              4.201
+            ],
+            "min": 4.196,
+            "p50": 4.223,
+            "p95": 4.304,
+            "max": 4.306,
+            "mean": 4.237,
+            "stdev": 0.037,
+            "cv_pct": 0.881,
+            "nsamples": 18
+          },
+          "mutex contention spin (50 goros × 1000)": {
+            "unit": "ns/op",
+            "n": 500000,
+            "samples": [
+              51.117,
+              51.647,
+              57.076,
+              52.2,
+              42.941,
+              54.38,
+              53.263,
+              46.121,
+              50.869,
+              56.386,
+              45.417,
+              48.715,
+              38.443,
+              50.326,
+              47.13,
+              53.297,
+              46.756,
+              48.608
+            ],
+            "min": 38.443,
+            "p50": 50.598,
+            "p95": 56.489,
+            "max": 57.076,
+            "mean": 49.705,
+            "stdev": 4.737,
+            "cv_pct": 9.53,
+            "nsamples": 18
+          },
+          "mutex contention work (50 goros × 1000)": {
+            "unit": "ns/op",
+            "n": 50000,
+            "samples": [
+              825.241,
+              865.659,
+              858.896,
+              869.592,
+              864.845,
+              853.699,
+              854.474,
+              857.924,
+              849.102,
+              852.231,
+              847.991,
+              850.124,
+              858.554,
+              854.27,
+              886.999,
+              856.316,
+              844.121,
+              863.092
+            ],
+            "min": 825.241,
+            "p50": 855.395,
+            "p95": 872.203,
+            "max": 886.999,
+            "mean": 856.285,
+            "stdev": 12.469,
+            "cv_pct": 1.456,
+            "nsamples": 18
+          },
+          "mutex contention (50 goros × 100 iter)": {
+            "unit": "ns/op",
+            "n": 50000,
+            "samples": [
+              30.264,
+              32.741,
+              32.217,
+              34.719,
+              35.831,
+              31.654,
+              37.554,
+              41.594,
+              34.149,
+              29.383,
+              36.277,
+              40.224,
+              36.536,
+              28.189,
+              39.078,
+              34.9,
+              34.721,
+              34.116
+            ],
+            "min": 28.189,
+            "p50": 34.72,
+            "p95": 40.43,
+            "max": 41.594,
+            "mean": 34.675,
+            "stdev": 3.62,
+            "cv_pct": 10.44,
+            "nsamples": 18
+          },
+          "chan ping-pong (unbuffered, 2 goros)": {
+            "unit": "ns/op",
+            "n": 50000,
+            "samples": [
+              123.64,
+              161.757,
+              125.538,
+              128.492,
+              122.831,
+              117.183,
+              130.535,
+              119.314,
+              146.771,
+              131.849,
+              124.941,
+              133.794,
+              127.88,
+              139.595,
+              131.474,
+              145.181,
+              124.265,
+              138.708
+            ],
+            "min": 117.183,
+            "p50": 129.514,
+            "p95": 149.019,
+            "max": 161.757,
+            "mean": 131.875,
+            "stdev": 11.116,
+            "cv_pct": 8.429,
+            "nsamples": 18
+          },
+          "local fanout spawn+exit": {
+            "unit": "ns/op",
+            "n": 10000,
+            "samples": [
+              1608.03,
+              1629.23,
+              1594.75,
+              1662.31,
+              1586.3,
+              1691.61,
+              1652.27,
+              1596.49,
+              1758.43,
+              1743.02,
+              1616.68,
+              1647.48,
+              1644.35,
+              1646.33,
+              1638.99,
+              1620.15,
+              1605.79,
+              1705.15
+            ],
+            "min": 1586.3,
+            "p50": 1641.67,
+            "p95": 1745.332,
+            "max": 1758.43,
+            "mean": 1647.076,
+            "stdev": 49.397,
+            "cv_pct": 2.999,
+            "nsamples": 18
+          },
+          "rwlock read (single goro)": {
+            "unit": "ns/op",
+            "n": 1000000,
+            "samples": [
+              4.312,
+              4.32,
+              4.377,
+              4.34,
+              4.326,
+              4.704,
+              4.695,
+              4.303,
+              4.287,
+              4.348,
+              4.296,
+              4.342,
+              4.318,
+              4.32,
+              4.32,
+              4.328,
+              4.363,
+              4.634
+            ],
+            "min": 4.287,
+            "p50": 4.327,
+            "p95": 4.696,
+            "max": 4.704,
+            "mean": 4.385,
+            "stdev": 0.137,
+            "cv_pct": 3.122,
+            "nsamples": 18
+          },
+          "rwlock read (4 goros, multi-vcpu)": {
+            "unit": "ns/op",
+            "n": 2000000,
+            "samples": [
+              24.676,
+              21.319,
+              22.096,
+              21.367,
+              24.671,
+              21.363,
+              26.576,
+              26.538,
+              26.721,
+              24.228,
+              26.529,
+              26.536,
+              25.811,
+              21.03,
+              25.543,
+              21.263,
+              26.527,
+              21.32
+            ],
+            "min": 21.03,
+            "p50": 24.673,
+            "p95": 26.598,
+            "max": 26.721,
+            "mean": 24.117,
+            "stdev": 2.355,
+            "cv_pct": 9.764,
+            "nsamples": 18
+          },
+          "rwlock read (4 goros + writer)": {
+            "unit": "ns/op",
+            "n": 2000000,
+            "samples": [
+              24.685,
+              15.912,
+              25.011,
+              21.547,
+              24.012,
+              21.582,
+              25.797,
+              26.924,
+              26.804,
+              27.194,
+              26.842,
+              26.992,
+              26.744,
+              21.579,
+              26.992,
+              21.663,
+              26.806,
+              21.641
+            ],
+            "min": 15.912,
+            "p50": 25.404,
+            "p95": 27.023,
+            "max": 27.194,
+            "mean": 24.374,
+            "stdev": 3.109,
+            "cv_pct": 12.758,
+            "nsamples": 18
+          },
+          "rwlock write (4 goros, multi-vcpu)": {
+            "unit": "ns/op",
+            "n": 800000,
+            "samples": [
+              20.691,
+              17.335,
+              17.731,
+              16.069,
+              19.209,
+              19.078,
+              17.409,
+              18.917,
+              17.151,
+              18.185,
+              22.167,
+              18.786,
+              17.744,
+              17.18,
+              17.507,
+              17.2,
+              17.747,
+              17.186
+            ],
+            "min": 16.069,
+            "p50": 17.737,
+            "p95": 20.912,
+            "max": 22.167,
+            "mean": 18.183,
+            "stdev": 1.451,
+            "cv_pct": 7.978,
+            "nsamples": 18
+          },
+          "select wait (1 channel)": {
+            "unit": "ns/op",
+            "n": 200000,
+            "samples": [
+              6.398,
+              6.426,
+              6.294,
+              6.341,
+              6.404,
+              6.295,
+              6.371,
+              6.366,
+              6.457,
+              6.304,
+              6.34,
+              6.874,
+              6.323,
+              6.646,
+              6.269,
+              6.303,
+              6.266,
+              6.336
+            ],
+            "min": 6.266,
+            "p50": 6.341,
+            "p95": 6.681,
+            "max": 6.874,
+            "mean": 6.39,
+            "stdev": 0.15,
+            "cv_pct": 2.348,
+            "nsamples": 18
+          },
+          "select wait (4 channels)": {
+            "unit": "ns/op",
+            "n": 200000,
+            "samples": [
+              13.575,
+              13.356,
+              13.458,
+              13.459,
+              13.368,
+              13.423,
+              13.157,
+              13.359,
+              13.182,
+              13.238,
+              13.389,
+              13.14,
+              13.38,
+              13.334,
+              13.345,
+              13.271,
+              13.259,
+              13.576
+            ],
+            "min": 13.14,
+            "p50": 13.357,
+            "p95": 13.575,
+            "max": 13.576,
+            "mean": 13.348,
+            "stdev": 0.126,
+            "cv_pct": 0.944,
+            "nsamples": 18
+          },
+          "select wait (16 channels)": {
+            "unit": "ns/op",
+            "n": 100000,
+            "samples": [
+              46.213,
+              46.231,
+              46.308,
+              46.063,
+              45.936,
+              46.407,
+              45.834,
+              45.931,
+              46.199,
+              46.175,
+              45.829,
+              46.344,
+              46.132,
+              46.324,
+              46.12,
+              46.27,
+              45.824,
+              46.109
+            ],
+            "min": 45.824,
+            "p50": 46.153,
+            "p95": 46.353,
+            "max": 46.407,
+            "mean": 46.125,
+            "stdev": 0.186,
+            "cv_pct": 0.403,
+            "nsamples": 18
+          },
+          "select wait (64 channels)": {
+            "unit": "ns/op",
+            "n": 20000,
+            "samples": [
+              178.158,
+              178.719,
+              178.759,
+              179.315,
+              177.556,
+              179.42,
+              178.907,
+              177.481,
+              179.523,
+              177.538,
+              179.389,
+              178.338,
+              179.827,
+              180.135,
+              179.637,
+              180.038,
+              180.801,
+              180.897
+            ],
+            "min": 177.481,
+            "p50": 179.352,
+            "p95": 180.815,
+            "max": 180.897,
+            "mean": 179.135,
+            "stdev": 1.043,
+            "cv_pct": 0.582,
+            "nsamples": 18
+          }
+        },
+        "bench_ui_io": {
+          "ui_Read (always-available data)": {
+            "unit": "ns/op",
+            "n": 6554,
+            "samples": [
+              1787.65,
+              1858.5,
+              1803,
+              1843.08,
+              1822.56,
+              1776.44,
+              1856.12,
+              1801,
+              1850.41,
+              1840.3,
+              1795.08,
+              1802.14,
+              1827.85,
+              1847.21,
+              1825.05,
+              1832.92,
+              1832.53,
+              1813.53
+            ],
+            "min": 1776.44,
+            "p50": 1826.45,
+            "p95": 1856.477,
+            "max": 1858.5,
+            "mean": 1823.076,
+            "stdev": 24.519,
+            "cv_pct": 1.345,
+            "nsamples": 18,
+            "extra": {
+              "prefilled": {
+                "value": 6554,
+                "unit": "chunks"
+              }
+            }
+          },
+          "POSIX read() (data not ready, park)": {
+            "unit": "ns/op",
+            "n": 2000,
+            "samples": [
+              16892.3,
+              19405.1,
+              18155.9,
+              17032.4,
+              17702.8,
+              17369.9,
+              16956,
+              16446.3,
+              16492.2,
+              17262.8,
+              16960.5,
+              17099.1,
+              17241.8,
+              17260.8,
+              17149.6,
+              17110.5,
+              16981.6,
+              16887.5
+            ],
+            "min": 16446.3,
+            "p50": 17104.8,
+            "p95": 18343.28,
+            "max": 19405.1,
+            "mean": 17244.839,
+            "stdev": 664.471,
+            "cv_pct": 3.853,
+            "nsamples": 18
+          },
+          "io_uring enter floor (1 SQE)": {
+            "unit": "ns/op",
+            "n": 20000,
+            "samples": [
+              540.584,
+              539.029,
+              541.46,
+              559.056,
+              540.053,
+              539.638,
+              542.842,
+              541.455,
+              541.249,
+              541.405,
+              541.576,
+              541.448,
+              543.6,
+              540.65,
+              539.713,
+              545.27,
+              539.683,
+              539.405
+            ],
+            "min": 539.029,
+            "p50": 541.327,
+            "p95": 547.338,
+            "max": 559.056,
+            "mean": 542.118,
+            "stdev": 4.511,
+            "cv_pct": 0.832,
+            "nsamples": 18,
+            "extra": {
+              "sqe_per_enter": {
+                "value": 1,
+                "unit": "count"
+              }
+            }
+          },
+          "io_uring enter floor (8 SQE)": {
+            "unit": "ns/op",
+            "n": 20000,
+            "samples": [
+              132.066,
+              133.078,
+              131.79,
+              132.327,
+              133.737,
+              132.71,
+              131.87,
+              132.144,
+              132.451,
+              134.048,
+              132.518,
+              132.874,
+              131.979,
+              132.208,
+              132.935,
+              133.057,
+              132.48,
+              132.602
+            ],
+            "min": 131.79,
+            "p50": 132.499,
+            "p95": 133.784,
+            "max": 134.048,
+            "mean": 132.604,
+            "stdev": 0.612,
+            "cv_pct": 0.461,
+            "nsamples": 18,
+            "extra": {
+              "sqe_per_enter": {
+                "value": 8,
+                "unit": "count"
+              }
+            }
+          },
+          "io_uring enter floor (64 SQE)": {
+            "unit": "ns/op",
+            "n": 20032,
+            "samples": [
+              80.718,
+              77.558,
+              80.282,
+              80.389,
+              77.92,
+              78.284,
+              80.494,
+              78.619,
+              78.307,
+              78.426,
+              80.743,
+              78.006,
+              77.999,
+              79.199,
+              78.437,
+              77.941,
+              79.853,
+              79.079
+            ],
+            "min": 77.558,
+            "p50": 78.528,
+            "p95": 80.721,
+            "max": 80.743,
+            "mean": 79.014,
+            "stdev": 1.103,
+            "cv_pct": 1.397,
+            "nsamples": 18,
+            "extra": {
+              "sqe_per_enter": {
+                "value": 64,
+                "unit": "count"
+              }
+            }
+          }
+        },
+        "bench_stack": {
+          "goroutine spawn+exit (warm, MADV_FREE)": {
+            "unit": "ns/op",
+            "n": 50000,
+            "samples": [
+              2531.33,
+              2617.92,
+              2674.67,
+              2515.73,
+              2407.06,
+              2532.29,
+              2483.37,
+              2662.21,
+              2573.95,
+              2462.33,
+              2520.62,
+              2537.68,
+              2758.28,
+              2410.46,
+              2648.27,
+              2374.92,
+              2478.64,
+              2490.38
+            ],
+            "min": 2374.92,
+            "p50": 2525.975,
+            "p95": 2687.212,
+            "max": 2758.28,
+            "mean": 2537.784,
+            "stdev": 102.283,
+            "cv_pct": 4.03,
+            "nsamples": 18
+          },
+          "goroutine spawn+exit (warm, MADV_DONTNEED)": {
+            "unit": "ns/op",
+            "n": 50000,
+            "samples": [
+              3621.25,
+              3979.37,
+              3642.29,
+              3602.47,
+              3374.87,
+              3974.06,
+              3730.11,
+              4043.24,
+              3844.58,
+              3501.73,
+              4047.94,
+              3961.03,
+              3729.16,
+              4030.27,
+              3868.5,
+              3756.83,
+              3857.25,
+              3883.56
+            ],
+            "min": 3374.87,
+            "p50": 3850.915,
+            "p95": 4043.945,
+            "max": 4047.94,
+            "mean": 3802.695,
+            "stdev": 196.466,
+            "cv_pct": 5.167,
+            "nsamples": 18
+          },
+          "goroutine spawn+exit (warm, keep pages)": {
+            "unit": "ns/op",
+            "n": 50000,
+            "samples": [
+              635.126,
+              690.032,
+              680.651,
+              752.459,
+              764.484,
+              709.123,
+              749.326,
+              680.639,
+              648.137,
+              610.297,
+              841.564,
+              732.503,
+              728.228,
+              605.425,
+              710.806,
+              677.94,
+              694.348,
+              799.028
+            ],
+            "min": 605.425,
+            "p50": 701.736,
+            "p95": 805.408,
+            "max": 841.564,
+            "mean": 706.118,
+            "stdev": 62.227,
+            "cv_pct": 8.812,
+            "nsamples": 18
+          },
+          "goroutine spawn+exit (warm, 4MB budget)": {
+            "unit": "ns/op",
+            "n": 50000,
+            "samples": [
+              3625.07,
+              3100.85,
+              3216.14,
+              3733.7,
+              3200.21,
+              3101.65,
+              3608.05,
+              3265.23,
+              3288.4,
+              3652.77,
+              3309.47,
+              3581.19,
+              3364.1,
+              3890.37,
+              3671.3,
+              3235.66,
+              3149.92,
+              3687.34
+            ],
+            "min": 3100.85,
+            "p50": 3336.785,
+            "p95": 3757.2,
+            "max": 3890.37,
+            "mean": 3426.746,
+            "stdev": 250.605,
+            "cv_pct": 7.313,
+            "nsamples": 18
+          },
+          "stack pool RSS (MADV_FREE)": {
+            "unit": "MiB",
+            "n": 50000,
+            "samples": [
+              14.188,
+              13.031,
+              15.551,
+              13.633,
+              13.586,
+              16.945,
+              14.625,
+              12.5,
+              14.348,
+              14.867,
+              18.301,
+              17.676,
+              15.383,
+              12.816,
+              15.734,
+              14.914,
+              14.516,
+              15.707
+            ],
+            "min": 12.5,
+            "p50": 14.746,
+            "p95": 17.77,
+            "max": 18.301,
+            "mean": 14.907,
+            "stdev": 1.598,
+            "cv_pct": 10.721,
+            "nsamples": 18,
+            "extra": {
+              "spawn": {
+                "value": 2572.54,
+                "unit": "ns/op"
+              }
+            }
+          },
+          "stack pool RSS (MADV_DONTNEED)": {
+            "unit": "MiB",
+            "n": 50000,
+            "samples": [
+              3.168,
+              3.449,
+              3.363,
+              3.176,
+              3.414,
+              3.336,
+              4.277,
+              3.852,
+              3.711,
+              3.711,
+              3.859,
+              4.121,
+              3.656,
+              3.297,
+              3.332,
+              3.973,
+              3.551,
+              3.648
+            ],
+            "min": 3.168,
+            "p50": 3.6,
+            "p95": 4.145,
+            "max": 4.277,
+            "mean": 3.605,
+            "stdev": 0.32,
+            "cv_pct": 8.887,
+            "nsamples": 18,
+            "extra": {
+              "spawn": {
+                "value": 3427.12,
+                "unit": "ns/op"
+              }
+            }
+          },
+          "stack pool RSS (keep pages)": {
+            "unit": "MiB",
+            "n": 50000,
+            "samples": [
+              19.543,
+              21.574,
+              25.324,
+              21.316,
+              19.477,
+              19.484,
+              21.164,
+              20.5,
+              21.867,
+              25.961,
+              22.91,
+              20.012,
+              22.051,
+              19.953,
+              21.988,
+              23.684,
+              25.832,
+              20.645
+            ],
+            "min": 19.477,
+            "p50": 21.445,
+            "p95": 25.851,
+            "max": 25.961,
+            "mean": 21.849,
+            "stdev": 2.128,
+            "cv_pct": 9.741,
+            "nsamples": 18,
+            "extra": {
+              "spawn": {
+                "value": 652.498,
+                "unit": "ns/op"
+              }
+            }
+          },
+          "VMA count (1000 goroutines)": {
+            "unit": "count",
+            "n": 1000,
+            "samples": [
+              2022,
+              2022,
+              2022,
+              2022,
+              2022,
+              2022,
+              2023,
+              2023,
+              2023,
+              2023,
+              2023,
+              2023,
+              2022,
+              2022,
+              2022,
+              2022,
+              2022,
+              2022
+            ],
+            "min": 2022,
+            "p50": 2022,
+            "p95": 2023,
+            "max": 2023,
+            "mean": 2022.333,
+            "stdev": 0.485,
+            "cv_pct": 0.024,
+            "nsamples": 18,
+            "extra": {
+              "vma_delta": {
+                "value": 1488,
+                "unit": "count"
+              },
+              "rss": {
+                "value": 7.20312,
+                "unit": "MiB"
+              }
+            }
+          },
+          "goroutine spawn+exit (deep stack, 64KB)": {
+            "unit": "ns/op",
+            "n": 25000,
+            "samples": [
+              8758.08,
+              7597.15,
+              7647.4,
+              8442.23,
+              8344.34,
+              9172.75,
+              8275.35,
+              8422.89,
+              8270.8,
+              8637.21,
+              7815.27,
+              7603.96,
+              8261.98,
+              7811.42,
+              10089.4,
+              8433.26,
+              8533.29,
+              9470.12
+            ],
+            "min": 7597.15,
+            "p50": 8383.615,
+            "p95": 9563.012,
+            "max": 10089.4,
+            "mean": 8421.494,
+            "stdev": 658.925,
+            "cv_pct": 7.824,
+            "nsamples": 18
+          },
+          "stack pool RSS (deep stack, keep pages)": {
+            "unit": "MiB",
+            "n": 25000,
+            "samples": [
+              235.473,
+              213.516,
+              220.336,
+              213.797,
+              220.336,
+              214.922,
+              215.625,
+              264.723,
+              297.219,
+              170.152,
+              248.527,
+              288.777,
+              215.363,
+              205.102,
+              186.605,
+              254.035,
+              210.934,
+              223.73
+            ],
+            "min": 170.152,
+            "p50": 217.981,
+            "p95": 290.043,
+            "max": 297.219,
+            "mean": 227.732,
+            "stdev": 32.444,
+            "cv_pct": 14.246,
+            "nsamples": 18,
+            "extra": {
+              "spawn": {
+                "value": 3718.58,
+                "unit": "ns/op"
+              }
+            }
+          },
+          "stack pool RSS (deep stack, DONTNEED)": {
+            "unit": "MiB",
+            "n": 25000,
+            "samples": [
+              3.207,
+              3.285,
+              3.488,
+              3.207,
+              3.254,
+              3.207,
+              3.203,
+              3.207,
+              3.086,
+              3.086,
+              3.086,
+              3.086,
+              3.305,
+              3.297,
+              3.316,
+              3.434,
+              3.449,
+              3.313
+            ],
+            "min": 3.086,
+            "p50": 3.23,
+            "p95": 3.455,
+            "max": 3.488,
+            "mean": 3.251,
+            "stdev": 0.124,
+            "cv_pct": 3.82,
+            "nsamples": 18,
+            "extra": {
+              "spawn": {
+                "value": 16448,
+                "unit": "ns/op"
+              }
+            }
+          }
+        },
+        "bench_idle": {
+          "idle CPU (UI_IDLE_WAIT_MS=10)": {
+            "unit": "ms CPU",
+            "n": 1000,
+            "samples": [
+              8.755,
+              8.907,
+              8.904
+            ],
+            "min": 8.755,
+            "p50": 8.904,
+            "p95": 8.907,
+            "max": 8.907,
+            "mean": 8.856,
+            "stdev": 0.087,
+            "cv_pct": 0.98,
+            "nsamples": 3,
+            "extra": {
+              "window": {
+                "value": 1000,
+                "unit": "ms"
+              },
+              "idle_wait": {
+                "value": 10,
+                "unit": "ms"
+              },
+              "nvcpus": {
+                "value": 4,
+                "unit": "count"
+              }
+            }
+          },
+          "idle CPU (UI_IDLE_WAIT_MS=100)": {
+            "unit": "ms CPU",
+            "n": 1000,
+            "samples": [
+              1.669,
+              1.638,
+              1.729
+            ],
+            "min": 1.638,
+            "p50": 1.669,
+            "p95": 1.723,
+            "max": 1.729,
+            "mean": 1.679,
+            "stdev": 0.046,
+            "cv_pct": 2.758,
+            "nsamples": 3,
+            "extra": {
+              "window": {
+                "value": 1000,
+                "unit": "ms"
+              },
+              "idle_wait": {
+                "value": 100,
+                "unit": "ms"
+              },
+              "nvcpus": {
+                "value": 4,
+                "unit": "count"
+              }
+            }
+          },
+          "idle CPU (UI_IDLE_WAIT_MS=1000)": {
+            "unit": "ms CPU",
+            "n": 1000,
+            "samples": [
+              0.514,
+              0.546,
+              0.492
+            ],
+            "min": 0.492,
+            "p50": 0.514,
+            "p95": 0.543,
+            "max": 0.546,
+            "mean": 0.517,
+            "stdev": 0.027,
+            "cv_pct": 5.311,
+            "nsamples": 3,
+            "extra": {
+              "window": {
+                "value": 1000,
+                "unit": "ms"
+              },
+              "idle_wait": {
+                "value": 1000,
+                "unit": "ms"
+              },
+              "nvcpus": {
+                "value": 4,
+                "unit": "count"
+              }
+            }
+          }
+        }
+      },
+      "date": "2026-12-05T10:36:39Z",
+      "run_url": "https://github.com/apeiroha/ui/actions/runs/47510199008",
+      "env": {
+        "nvcpus": 4,
+        "toolchain": "clang",
+        "build": "release",
+        "iters": 3,
+        "count": 6,
+        "paired": true,
+        "harness": "v2",
+        "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+        "kernel": "7.0.0-1020-azure",
+        "cpus_allowed": "0-3",
+        "runner": "github-hosted"
+      },
+      "base": {
+        "ref": "main",
+        "commit": "c2fe82f33fedea364d52e7dcb012eb768bae2eff",
+        "short": "c2fe82f3",
+        "commit_url": "https://github.com/apeiroha/ui/commit/c2fe82f33fedea364d52e7dcb012eb768bae2eff",
+        "metrics": {
+          "bench_ui": {
+            "goroutine spawn+exit": 6302.975,
+            "goroutine spawn+exit (warm, pool hit)": 462.464,
+            "chan send+recv (buffered)": 13.527,
+            "chan try_send+recv": 13.566,
+            "mutex lock+unlock (uncontested)": 4.246,
+            "mutex trylock+unlock (uncontested)": 4.216,
+            "mutex contention spin (50 goros × 1000)": 52.472,
+            "mutex contention work (50 goros × 1000)": 851.669,
+            "mutex contention (50 goros × 100 iter)": 36.213,
+            "chan ping-pong (unbuffered, 2 goros)": 126.432,
+            "local fanout spawn+exit": 1609.765,
+            "rwlock read (single goro)": 4.354,
+            "rwlock read (4 goros, multi-vcpu)": 26.238,
+            "rwlock read (4 goros + writer)": 26.168,
+            "rwlock write (4 goros, multi-vcpu)": 17.386,
+            "select wait (1 channel)": 6.407,
+            "select wait (4 channels)": 13.199,
+            "select wait (16 channels)": 46.265,
+            "select wait (64 channels)": 179.786
+          },
+          "bench_ui_io": {
+            "ui_Read (always-available data)": 1802.705,
+            "POSIX read() (data not ready, park)": 17126.5,
+            "io_uring enter floor (1 SQE)": 543.587,
+            "io_uring enter floor (8 SQE)": 133.099,
+            "io_uring enter floor (64 SQE)": 78.788
+          },
+          "bench_stack": {
+            "goroutine spawn+exit (warm, MADV_FREE)": 2556.08,
+            "goroutine spawn+exit (warm, MADV_DONTNEED)": 3702.05,
+            "goroutine spawn+exit (warm, keep pages)": 726.081,
+            "goroutine spawn+exit (warm, 4MB budget)": 3313.29,
+            "stack pool RSS (MADV_FREE)": 15.207,
+            "stack pool RSS (MADV_DONTNEED)": 3.602,
+            "stack pool RSS (keep pages)": 23.48,
+            "VMA count (1000 goroutines)": 2022,
+            "goroutine spawn+exit (deep stack, 64KB)": 8319.95,
+            "stack pool RSS (deep stack, keep pages)": 215.904,
+            "stack pool RSS (deep stack, DONTNEED)": 3.465
+          },
+          "bench_idle": {
+            "idle CPU (UI_IDLE_WAIT_MS=10)": 8.62,
+            "idle CPU (UI_IDLE_WAIT_MS=100)": 1.603,
+            "idle CPU (UI_IDLE_WAIT_MS=1000)": 0.592
+          }
+        },
+        "stats": {
+          "bench_ui": {
+            "goroutine spawn+exit": {
+              "unit": "ns/op",
+              "n": 10000,
+              "samples": [
+                6359.22,
+                6157.03,
+                6048.26,
+                6247.74,
+                6626.7,
+                6531.34,
+                6363.9,
+                5877.1,
+                6289.98,
+                6529.52,
+                6304.9,
+                6448.79,
+                6351.55,
+                5885.82,
+                6365.52,
+                6265.41,
+                6301.05,
+                6201.7
+              ],
+              "min": 5877.1,
+              "p50": 6302.975,
+              "p95": 6545.644,
+              "max": 6626.7,
+              "mean": 6286.418,
+              "stdev": 202.079,
+              "cv_pct": 3.215,
+              "nsamples": 18
+            },
+            "goroutine spawn+exit (warm, pool hit)": {
+              "unit": "ns/op",
+              "n": 99840,
+              "samples": [
+                435.322,
+                507.609,
+                464.603,
+                431.38,
+                500.258,
+                460.893,
+                494.992,
+                422.347,
+                461.085,
+                449.415,
+                493.79,
+                440.834,
+                523.59,
+                463.843,
+                476.346,
+                406.103,
+                476.467,
+                427.152
+              ],
+              "min": 406.103,
+              "p50": 462.464,
+              "p95": 510.006,
+              "max": 523.59,
+              "mean": 463.113,
+              "stdev": 32.547,
+              "cv_pct": 7.028,
+              "nsamples": 18
+            },
+            "chan send+recv (buffered)": {
+              "unit": "ns/op",
+              "n": 100000,
+              "samples": [
+                13.241,
+                13.541,
+                13.366,
+                13.504,
+                19.217,
+                14.73,
+                13.07,
+                16.279,
+                13.387,
+                13.363,
+                13.349,
+                13.914,
+                16.343,
+                15.801,
+                15.34,
+                14.214,
+                13.513,
+                13.429
+              ],
+              "min": 13.07,
+              "p50": 13.527,
+              "p95": 16.774,
+              "max": 19.217,
+              "mean": 14.422,
+              "stdev": 1.616,
+              "cv_pct": 11.204,
+              "nsamples": 18
+            },
+            "chan try_send+recv": {
+              "unit": "ns/op",
+              "n": 100000,
+              "samples": [
+                14.635,
+                16.349,
+                14.608,
+                13.552,
+                13.581,
+                13.345,
+                14.153,
+                13.417,
+                13.454,
+                14.099,
+                13.344,
+                13.425,
+                13.531,
+                13.424,
+                13.915,
+                13.339,
+                14.132,
+                14.696
+              ],
+              "min": 13.339,
+              "p50": 13.566,
+              "p95": 14.944,
+              "max": 16.349,
+              "mean": 13.944,
+              "stdev": 0.766,
+              "cv_pct": 5.491,
+              "nsamples": 18
+            },
+            "mutex lock+unlock (uncontested)": {
+              "unit": "ns/op",
+              "n": 2000000,
+              "samples": [
+                4.235,
+                4.236,
+                4.246,
+                4.238,
+                4.241,
+                4.246,
+                4.263,
+                4.24,
+                4.305,
+                4.244,
+                4.254,
+                4.246,
+                4.349,
+                4.244,
+                4.341,
+                4.249,
+                4.341,
+                4.249
+              ],
+              "min": 4.235,
+              "p50": 4.246,
+              "p95": 4.342,
+              "max": 4.349,
+              "mean": 4.265,
+              "stdev": 0.039,
+              "cv_pct": 0.925,
+              "nsamples": 18
+            },
+            "mutex trylock+unlock (uncontested)": {
+              "unit": "ns/op",
+              "n": 2000000,
+              "samples": [
+                4.217,
+                4.305,
+                4.216,
+                4.32,
+                4.21,
+                4.308,
+                4.217,
+                4.191,
+                4.198,
+                4.212,
+                4.198,
+                4.198,
+                4.294,
+                4.217,
+                4.305,
+                4.207,
+                4.321,
+                4.211
+              ],
+              "min": 4.191,
+              "p50": 4.216,
+              "p95": 4.32,
+              "max": 4.321,
+              "mean": 4.241,
+              "stdev": 0.05,
+              "cv_pct": 1.177,
+              "nsamples": 18
+            },
+            "mutex contention spin (50 goros × 1000)": {
+              "unit": "ns/op",
+              "n": 500000,
+              "samples": [
+                45.588,
+                55.818,
+                47.38,
+                52.914,
+                44.389,
+                55.406,
+                44.539,
+                38.041,
+                54.2,
+                54.758,
+                58.892,
+                52.287,
+                48.964,
+                56.019,
+                54.546,
+                47.421,
+                29.898,
+                52.658
+              ],
+              "min": 29.898,
+              "p50": 52.472,
+              "p95": 56.45,
+              "max": 58.892,
+              "mean": 49.651,
+              "stdev": 7.278,
+              "cv_pct": 14.658,
+              "nsamples": 18
+            },
+            "mutex contention work (50 goros × 1000)": {
+              "unit": "ns/op",
+              "n": 50000,
+              "samples": [
+                872.376,
+                858.67,
+                847.636,
+                831.645,
+                864.403,
+                851.886,
+                929.236,
+                837.726,
+                815.167,
+                851.927,
+                854.78,
+                831.139,
+                851.452,
+                848.56,
+                843.378,
+                844.869,
+                856.147,
+                859.968
+              ],
+              "min": 815.167,
+              "p50": 851.669,
+              "p95": 880.905,
+              "max": 929.236,
+              "mean": 852.831,
+              "stdev": 23.29,
+              "cv_pct": 2.731,
+              "nsamples": 18
+            },
+            "mutex contention (50 goros × 100 iter)": {
+              "unit": "ns/op",
+              "n": 50000,
+              "samples": [
+                40.996,
+                31.881,
+                51.28,
+                34.844,
+                30.832,
+                30.678,
+                36.516,
+                38.082,
+                29.956,
+                30.069,
+                40.512,
+                33.705,
+                37.074,
+                37.645,
+                37.827,
+                37.387,
+                35.909,
+                33.724
+              ],
+              "min": 29.956,
+              "p50": 36.213,
+              "p95": 42.539,
+              "max": 51.28,
+              "mean": 36.051,
+              "stdev": 5.133,
+              "cv_pct": 14.239,
+              "nsamples": 18
+            },
+            "chan ping-pong (unbuffered, 2 goros)": {
+              "unit": "ns/op",
+              "n": 50000,
+              "samples": [
+                143.278,
+                122.571,
+                144.257,
+                124.851,
+                123.677,
+                119.082,
+                129.514,
+                123.122,
+                140.583,
+                140.907,
+                133.983,
+                123.588,
+                138.48,
+                128.891,
+                125.3,
+                123.591,
+                122.925,
+                127.563
+              ],
+              "min": 119.082,
+              "p50": 126.432,
+              "p95": 143.425,
+              "max": 144.257,
+              "mean": 129.787,
+              "stdev": 8.216,
+              "cv_pct": 6.33,
+              "nsamples": 18
+            },
+            "local fanout spawn+exit": {
+              "unit": "ns/op",
+              "n": 10000,
+              "samples": [
+                1589.17,
+                1472.45,
+                1630.01,
+                1607.73,
+                1611.74,
+                1632.68,
+                1734.18,
+                1593.37,
+                1618.76,
+                1922.54,
+                1578.11,
+                1596.69,
+                1596.18,
+                1706.28,
+                1598.51,
+                1607.79,
+                1621.44,
+                1651.15
+              ],
+              "min": 1472.45,
+              "p50": 1609.765,
+              "p95": 1762.434,
+              "max": 1922.54,
+              "mean": 1631.599,
+              "stdev": 90.082,
+              "cv_pct": 5.521,
+              "nsamples": 18
+            },
+            "rwlock read (single goro)": {
+              "unit": "ns/op",
+              "n": 1000000,
+              "samples": [
+                4.666,
+                4.379,
+                4.362,
+                4.684,
+                4.326,
+                4.341,
+                4.35,
+                4.357,
+                4.313,
+                4.318,
+                4.71,
+                4.368,
+                4.344,
+                4.314,
+                4.347,
+                4.652,
+                4.324,
+                4.383
+              ],
+              "min": 4.313,
+              "p50": 4.354,
+              "p95": 4.688,
+              "max": 4.71,
+              "mean": 4.419,
+              "stdev": 0.144,
+              "cv_pct": 3.266,
+              "nsamples": 18
+            },
+            "rwlock read (4 goros, multi-vcpu)": {
+              "unit": "ns/op",
+              "n": 2000000,
+              "samples": [
+                26.665,
+                26.045,
+                26.418,
+                24.637,
+                26.637,
+                26.058,
+                27.916,
+                21.264,
+                27.951,
+                21.091,
+                28.212,
+                21.293,
+                27.903,
+                21.132,
+                27.85,
+                21.23,
+                27.963,
+                21.219
+              ],
+              "min": 21.091,
+              "p50": 26.238,
+              "p95": 28.001,
+              "max": 28.212,
+              "mean": 25.082,
+              "stdev": 2.96,
+              "cv_pct": 11.803,
+              "nsamples": 18
+            },
+            "rwlock read (4 goros + writer)": {
+              "unit": "ns/op",
+              "n": 2000000,
+              "samples": [
+                26.092,
+                26.366,
+                26.866,
+                26.243,
+                26.921,
+                26.636,
+                18.982,
+                21.697,
+                25.595,
+                21.706,
+                28.193,
+                21.591,
+                28.244,
+                20.603,
+                28.267,
+                21.493,
+                28.274,
+                21.667
+              ],
+              "min": 18.982,
+              "p50": 26.168,
+              "p95": 28.268,
+              "max": 28.274,
+              "mean": 24.746,
+              "stdev": 3.145,
+              "cv_pct": 12.707,
+              "nsamples": 18
+            },
+            "rwlock write (4 goros, multi-vcpu)": {
+              "unit": "ns/op",
+              "n": 800000,
+              "samples": [
+                16.833,
+                17.388,
+                17.091,
+                17.446,
+                17.61,
+                17.306,
+                18.154,
+                17.658,
+                16.674,
+                20.006,
+                17.374,
+                17.454,
+                15.895,
+                17.357,
+                17.209,
+                18.369,
+                17.384,
+                17.68
+              ],
+              "min": 15.895,
+              "p50": 17.386,
+              "p95": 18.615,
+              "max": 20.006,
+              "mean": 17.494,
+              "stdev": 0.826,
+              "cv_pct": 4.72,
+              "nsamples": 18
+            },
+            "select wait (1 channel)": {
+              "unit": "ns/op",
+              "n": 200000,
+              "samples": [
+                6.414,
+                6.464,
+                6.586,
+                6.331,
+                6.46,
+                6.295,
+                6.316,
+                6.426,
+                6.471,
+                6.262,
+                6.52,
+                6.277,
+                6.4,
+                6.453,
+                6.3,
+                6.322,
+                6.334,
+                6.441
+              ],
+              "min": 6.262,
+              "p50": 6.407,
+              "p95": 6.53,
+              "max": 6.586,
+              "mean": 6.393,
+              "stdev": 0.092,
+              "cv_pct": 1.438,
+              "nsamples": 18
+            },
+            "select wait (4 channels)": {
+              "unit": "ns/op",
+              "n": 200000,
+              "samples": [
+                13.309,
+                13.314,
+                13.09,
+                13.183,
+                13.085,
+                13.323,
+                13.324,
+                13.316,
+                13.214,
+                13.272,
+                13.092,
+                13.134,
+                13.154,
+                13.417,
+                13.478,
+                13.164,
+                13.16,
+                13.119
+              ],
+              "min": 13.085,
+              "p50": 13.199,
+              "p95": 13.426,
+              "max": 13.478,
+              "mean": 13.231,
+              "stdev": 0.118,
+              "cv_pct": 0.888,
+              "nsamples": 18
+            },
+            "select wait (16 channels)": {
+              "unit": "ns/op",
+              "n": 100000,
+              "samples": [
+                46.41,
+                46.341,
+                46.308,
+                45.983,
+                45.976,
+                46.555,
+                46.307,
+                46.508,
+                46.255,
+                47.836,
+                46.212,
+                46.262,
+                46.235,
+                46.269,
+                46.191,
+                46.326,
+                46.08,
+                46.214
+              ],
+              "min": 45.976,
+              "p50": 46.265,
+              "p95": 46.747,
+              "max": 47.836,
+              "mean": 46.348,
+              "stdev": 0.401,
+              "cv_pct": 0.864,
+              "nsamples": 18
+            },
+            "select wait (64 channels)": {
+              "unit": "ns/op",
+              "n": 20000,
+              "samples": [
+                179.552,
+                179.935,
+                179.995,
+                179.272,
+                180.275,
+                180.507,
+                178.967,
+                180.111,
+                178.955,
+                179.405,
+                178.465,
+                179.32,
+                179.556,
+                179.877,
+                179.694,
+                180.247,
+                180.227,
+                186.204
+              ],
+              "min": 178.465,
+              "p50": 179.786,
+              "p95": 181.362,
+              "max": 186.204,
+              "mean": 180.031,
+              "stdev": 1.632,
+              "cv_pct": 0.907,
+              "nsamples": 18
+            }
+          },
+          "bench_ui_io": {
+            "ui_Read (always-available data)": {
+              "unit": "ns/op",
+              "n": 6554,
+              "samples": [
+                1785.47,
+                1799.41,
+                1811.75,
+                1795.85,
+                1817.73,
+                1790.65,
+                1809.37,
+                1791.29,
+                1811.25,
+                1837.02,
+                1765.03,
+                1758.42,
+                1854.67,
+                1818.28,
+                1817.71,
+                1803.62,
+                1801.79,
+                1800.96
+              ],
+              "min": 1758.42,
+              "p50": 1802.705,
+              "p95": 1839.668,
+              "max": 1854.67,
+              "mean": 1803.904,
+              "stdev": 22.701,
+              "cv_pct": 1.258,
+              "nsamples": 18,
+              "extra": {
+                "prefilled": {
+                  "value": 6554,
+                  "unit": "chunks"
+                }
+              }
+            },
+            "POSIX read() (data not ready, park)": {
+              "unit": "ns/op",
+              "n": 2000,
+              "samples": [
+                16799.8,
+                17040.7,
+                18733.5,
+                17127.8,
+                20793,
+                17125.2,
+                17273.9,
+                18781.8,
+                16932.6,
+                17002.2,
+                17089.7,
+                16863.8,
+                19054.4,
+                17183.5,
+                20891.4,
+                16269.1,
+                16523.9,
+                18669.2
+              ],
+              "min": 16269.1,
+              "p50": 17126.5,
+              "p95": 20807.76,
+              "max": 20891.4,
+              "mean": 17786.417,
+              "stdev": 1383.916,
+              "cv_pct": 7.781,
+              "nsamples": 18
+            },
+            "io_uring enter floor (1 SQE)": {
+              "unit": "ns/op",
+              "n": 20000,
+              "samples": [
+                544.417,
+                544.252,
+                542.849,
+                546.651,
+                547.007,
+                542.922,
+                547.76,
+                544.985,
+                546.55,
+                539.981,
+                545.177,
+                547.537,
+                542.214,
+                541.457,
+                542.712,
+                541.724,
+                541.601,
+                541.087
+              ],
+              "min": 539.981,
+              "p50": 543.587,
+              "p95": 547.57,
+              "max": 547.76,
+              "mean": 543.938,
+              "stdev": 2.439,
+              "cv_pct": 0.448,
+              "nsamples": 18,
+              "extra": {
+                "sqe_per_enter": {
+                  "value": 1,
+                  "unit": "count"
+                }
+              }
+            },
+            "io_uring enter floor (8 SQE)": {
+              "unit": "ns/op",
+              "n": 20000,
+              "samples": [
+                134.193,
+                133.153,
+                133.651,
+                136.107,
+                134.659,
+                132.263,
+                133.276,
+                132.612,
+                134.477,
+                132.97,
+                132.989,
+                133.454,
+                132.897,
+                132.587,
+                132.72,
+                133.725,
+                133.046,
+                132.84
+              ],
+              "min": 132.263,
+              "p50": 133.099,
+              "p95": 134.876,
+              "max": 136.107,
+              "mean": 133.423,
+              "stdev": 0.94,
+              "cv_pct": 0.705,
+              "nsamples": 18,
+              "extra": {
+                "sqe_per_enter": {
+                  "value": 8,
+                  "unit": "count"
+                }
+              }
+            },
+            "io_uring enter floor (64 SQE)": {
+              "unit": "ns/op",
+              "n": 20032,
+              "samples": [
+                78.19,
+                78.887,
+                78.493,
+                79.262,
+                79.167,
+                77.953,
+                78.664,
+                79.876,
+                79.227,
+                77.976,
+                80.15,
+                77.907,
+                78.292,
+                78.688,
+                78.361,
+                78.922,
+                79.625,
+                79.199
+              ],
+              "min": 77.907,
+              "p50": 78.788,
+              "p95": 79.917,
+              "max": 80.15,
+              "mean": 78.824,
+              "stdev": 0.664,
+              "cv_pct": 0.843,
+              "nsamples": 18,
+              "extra": {
+                "sqe_per_enter": {
+                  "value": 64,
+                  "unit": "count"
+                }
+              }
+            }
+          },
+          "bench_stack": {
+            "goroutine spawn+exit (warm, MADV_FREE)": {
+              "unit": "ns/op",
+              "n": 50000,
+              "samples": [
+                2559.66,
+                2550.98,
+                2608.29,
+                2470.21,
+                2555.98,
+                2424.81,
+                2499.5,
+                2529.87,
+                2552.07,
+                2595.47,
+                2556.18,
+                2446.74,
+                2587.99,
+                2736.17,
+                2613.62,
+                2645.22,
+                2639.79,
+                2504
+              ],
+              "min": 2424.81,
+              "p50": 2556.08,
+              "p95": 2658.862,
+              "max": 2736.17,
+              "mean": 2559.808,
+              "stdev": 76.296,
+              "cv_pct": 2.981,
+              "nsamples": 18
+            },
+            "goroutine spawn+exit (warm, MADV_DONTNEED)": {
+              "unit": "ns/op",
+              "n": 50000,
+              "samples": [
+                3665.89,
+                3772.93,
+                3506.58,
+                3848.54,
+                3700.25,
+                3751.72,
+                3687.32,
+                3380.98,
+                3863.64,
+                3363.02,
+                3736.73,
+                3279.09,
+                3415.93,
+                3703.85,
+                3767.99,
+                4021.48,
+                3802.14,
+                3555.36
+              ],
+              "min": 3279.09,
+              "p50": 3702.05,
+              "p95": 3887.316,
+              "max": 4021.48,
+              "mean": 3656.858,
+              "stdev": 199.403,
+              "cv_pct": 5.453,
+              "nsamples": 18
+            },
+            "goroutine spawn+exit (warm, keep pages)": {
+              "unit": "ns/op",
+              "n": 50000,
+              "samples": [
+                642.985,
+                736.714,
+                697.914,
+                615.379,
+                796.209,
+                684.009,
+                719.962,
+                925.645,
+                704.802,
+                804.163,
+                737.486,
+                732.199,
+                711.146,
+                751.648,
+                766.445,
+                627.767,
+                790.76,
+                710.573
+              ],
+              "min": 615.379,
+              "p50": 726.081,
+              "p95": 822.385,
+              "max": 925.645,
+              "mean": 730.878,
+              "stdev": 72.565,
+              "cv_pct": 9.928,
+              "nsamples": 18
+            },
+            "goroutine spawn+exit (warm, 4MB budget)": {
+              "unit": "ns/op",
+              "n": 50000,
+              "samples": [
+                3104.47,
+                3678.06,
+                3692.76,
+                3592.51,
+                3317.67,
+                3717.23,
+                3271.14,
+                3108.35,
+                3655.08,
+                3488.59,
+                3099.68,
+                3308.91,
+                3384.81,
+                3101.02,
+                3119.53,
+                3661.84,
+                3278.06,
+                3080.47
+              ],
+              "min": 3080.47,
+              "p50": 3313.29,
+              "p95": 3696.431,
+              "max": 3717.23,
+              "mean": 3370.01,
+              "stdev": 243.205,
+              "cv_pct": 7.217,
+              "nsamples": 18
+            },
+            "stack pool RSS (MADV_FREE)": {
+              "unit": "MiB",
+              "n": 50000,
+              "samples": [
+                13.805,
+                17.102,
+                13.113,
+                11.703,
+                11.316,
+                14.352,
+                17.023,
+                13.801,
+                16.34,
+                19.547,
+                20.125,
+                19.231,
+                15.34,
+                12.535,
+                16.754,
+                16.356,
+                15.074,
+                11.828
+              ],
+              "min": 11.316,
+              "p50": 15.207,
+              "p95": 19.634,
+              "max": 20.125,
+              "mean": 15.297,
+              "stdev": 2.723,
+              "cv_pct": 17.798,
+              "nsamples": 18,
+              "extra": {
+                "spawn": {
+                  "value": 2386.39,
+                  "unit": "ns/op"
+                }
+              }
+            },
+            "stack pool RSS (MADV_DONTNEED)": {
+              "unit": "MiB",
+              "n": 50000,
+              "samples": [
+                3.523,
+                3.613,
+                3.961,
+                3.871,
+                3.723,
+                3.387,
+                3.813,
+                3.691,
+                3.602,
+                3.602,
+                3.883,
+                3.762,
+                3.363,
+                3.23,
+                3.598,
+                3.273,
+                3.23,
+                3.23
+              ],
+              "min": 3.23,
+              "p50": 3.602,
+              "p95": 3.895,
+              "max": 3.961,
+              "mean": 3.575,
+              "stdev": 0.241,
+              "cv_pct": 6.754,
+              "nsamples": 18,
+              "extra": {
+                "spawn": {
+                  "value": 3883.98,
+                  "unit": "ns/op"
+                }
+              }
+            },
+            "stack pool RSS (keep pages)": {
+              "unit": "MiB",
+              "n": 50000,
+              "samples": [
+                19.617,
+                22.191,
+                19.293,
+                22.293,
+                23.898,
+                24,
+                21.293,
+                25.379,
+                25.922,
+                18.793,
+                22.613,
+                23.191,
+                24.758,
+                23.77,
+                24.125,
+                21.363,
+                26.191,
+                24.836
+              ],
+              "min": 18.793,
+              "p50": 23.48,
+              "p95": 25.962,
+              "max": 26.191,
+              "mean": 22.974,
+              "stdev": 2.227,
+              "cv_pct": 9.694,
+              "nsamples": 18,
+              "extra": {
+                "spawn": {
+                  "value": 808.928,
+                  "unit": "ns/op"
+                }
+              }
+            },
+            "VMA count (1000 goroutines)": {
+              "unit": "count",
+              "n": 1000,
+              "samples": [
+                2022,
+                2022,
+                2022,
+                2022,
+                2022,
+                2022,
+                2022,
+                2022,
+                2022,
+                2022,
+                2022,
+                2022,
+                2022,
+                2022,
+                2022,
+                2022,
+                2022,
+                2022
+              ],
+              "min": 2022,
+              "p50": 2022,
+              "p95": 2022,
+              "max": 2022,
+              "mean": 2022,
+              "stdev": 0,
+              "cv_pct": 0,
+              "nsamples": 18,
+              "extra": {
+                "vma_delta": {
+                  "value": 1488,
+                  "unit": "count"
+                },
+                "rss": {
+                  "value": 7.25391,
+                  "unit": "MiB"
+                }
+              }
+            },
+            "goroutine spawn+exit (deep stack, 64KB)": {
+              "unit": "ns/op",
+              "n": 25000,
+              "samples": [
+                9066.82,
+                7920.26,
+                8533.44,
+                9655.19,
+                8136.04,
+                8270.91,
+                8308.75,
+                7760.1,
+                8193.36,
+                8331.15,
+                8375.66,
+                10372.1,
+                7444.09,
+                8064.47,
+                8956.67,
+                9247.27,
+                8164.59,
+                8452.2
+              ],
+              "min": 7444.09,
+              "p50": 8319.95,
+              "p95": 9762.726,
+              "max": 10372.1,
+              "mean": 8514.059,
+              "stdev": 710.738,
+              "cv_pct": 8.348,
+              "nsamples": 18
+            },
+            "stack pool RSS (deep stack, keep pages)": {
+              "unit": "MiB",
+              "n": 25000,
+              "samples": [
+                206.91,
+                237.938,
+                219.074,
+                259.609,
+                202.551,
+                180.004,
+                177.367,
+                212.734,
+                196.07,
+                272.555,
+                209.43,
+                269.898,
+                195.375,
+                231.305,
+                236.578,
+                231.766,
+                258.023,
+                206.758
+              ],
+              "min": 177.367,
+              "p50": 215.904,
+              "p95": 270.297,
+              "max": 272.555,
+              "mean": 222.441,
+              "stdev": 29.139,
+              "cv_pct": 13.1,
+              "nsamples": 18,
+              "extra": {
+                "spawn": {
+                  "value": 3488.68,
+                  "unit": "ns/op"
+                }
+              }
+            },
+            "stack pool RSS (deep stack, DONTNEED)": {
+              "unit": "MiB",
+              "n": 25000,
+              "samples": [
+                3.445,
+                3.352,
+                3.723,
+                3.391,
+                3.398,
+                3.484,
+                3.727,
+                3.633,
+                3.621,
+                3.621,
+                3.621,
+                3.879,
+                3.348,
+                3.605,
+                3.348,
+                3.418,
+                3.348,
+                3.348
+              ],
+              "min": 3.348,
+              "p50": 3.465,
+              "p95": 3.749,
+              "max": 3.879,
+              "mean": 3.517,
+              "stdev": 0.164,
+              "cv_pct": 4.672,
+              "nsamples": 18,
+              "extra": {
+                "spawn": {
+                  "value": 16970.5,
+                  "unit": "ns/op"
+                }
+              }
+            }
+          },
+          "bench_idle": {
+            "idle CPU (UI_IDLE_WAIT_MS=10)": {
+              "unit": "ms CPU",
+              "n": 1000,
+              "samples": [
+                8.224,
+                8.62,
+                8.624
+              ],
+              "min": 8.224,
+              "p50": 8.62,
+              "p95": 8.624,
+              "max": 8.624,
+              "mean": 8.489,
+              "stdev": 0.23,
+              "cv_pct": 2.707,
+              "nsamples": 3,
+              "extra": {
+                "window": {
+                  "value": 1000,
+                  "unit": "ms"
+                },
+                "idle_wait": {
+                  "value": 10,
+                  "unit": "ms"
+                },
+                "nvcpus": {
+                  "value": 4,
+                  "unit": "count"
+                }
+              }
+            },
+            "idle CPU (UI_IDLE_WAIT_MS=100)": {
+              "unit": "ms CPU",
+              "n": 1000,
+              "samples": [
+                1.603,
+                1.423,
+                1.642
+              ],
+              "min": 1.423,
+              "p50": 1.603,
+              "p95": 1.638,
+              "max": 1.642,
+              "mean": 1.556,
+              "stdev": 0.117,
+              "cv_pct": 7.494,
+              "nsamples": 3,
+              "extra": {
+                "window": {
+                  "value": 1000,
+                  "unit": "ms"
+                },
+                "idle_wait": {
+                  "value": 100,
+                  "unit": "ms"
+                },
+                "nvcpus": {
+                  "value": 4,
+                  "unit": "count"
+                }
+              }
+            },
+            "idle CPU (UI_IDLE_WAIT_MS=1000)": {
+              "unit": "ms CPU",
+              "n": 1000,
+              "samples": [
+                0.592,
+                0.513,
+                0.712
+              ],
+              "min": 0.513,
+              "p50": 0.592,
+              "p95": 0.7,
+              "max": 0.712,
+              "mean": 0.606,
+              "stdev": 0.1,
+              "cv_pct": 16.493,
+              "nsamples": 3,
+              "extra": {
+                "window": {
+                  "value": 1000,
+                  "unit": "ms"
+                },
+                "idle_wait": {
+                  "value": 1000,
+                  "unit": "ms"
+                },
+                "nvcpus": {
+                  "value": 4,
+                  "unit": "count"
+                }
+              }
+            }
+          }
+        }
+      },
+      "verdict": {
+        "bench_ui": {
+          "goroutine spawn+exit": {
+            "verdict": "unchanged",
+            "significant": false,
+            "material": false,
+            "p": 0.3506450890272974,
+            "delta_pct": 1.102257267401496,
+            "base_p50": 6302.975,
+            "head_p50": 6372.45,
+            "base_cv_pct": 3.2145270933385226,
+            "head_cv_pct": 2.9896045134777256,
+            "n": 36
+          },
+          "goroutine spawn+exit (warm, pool hit)": {
+            "verdict": "unchanged",
+            "significant": false,
+            "material": false,
+            "p": 0.9621481512351893,
+            "delta_pct": 1.3244274148906725,
+            "base_p50": 462.464,
+            "head_p50": 468.589,
+            "base_cv_pct": 7.027876117647468,
+            "head_cv_pct": 6.607595611733267,
+            "n": 36
+          },
+          "chan send+recv (buffered)": {
+            "verdict": "unchanged",
+            "significant": false,
+            "material": false,
+            "p": 0.3037368027605345,
+            "delta_pct": -0.2661343978709349,
+            "base_p50": 13.527000000000001,
+            "head_p50": 13.491,
+            "base_cv_pct": 11.203866960783687,
+            "head_cv_pct": 1.6092576667753273,
+            "n": 36
+          },
+          "chan try_send+recv": {
+            "verdict": "unchanged",
+            "significant": false,
+            "material": false,
+            "p": 0.9621481512351893,
+            "delta_pct": 0.3239609477792687,
+            "base_p50": 13.56645,
+            "head_p50": 13.6104,
+            "base_cv_pct": 5.491014405501682,
+            "head_cv_pct": 2.854853163467707,
+            "n": 36
+          },
+          "mutex lock+unlock (uncontested)": {
+            "verdict": "unchanged",
+            "significant": false,
+            "material": false,
+            "p": 0.6464067805898095,
+            "delta_pct": -0.003650481686933775,
+            "base_p50": 4.246015,
+            "head_p50": 4.24586,
+            "base_cv_pct": 0.924542332003488,
+            "head_cv_pct": 0.9468504837342726,
+            "n": 36
+          },
+          "mutex trylock+unlock (uncontested)": {
+            "verdict": "unchanged",
+            "significant": false,
+            "material": false,
+            "p": 0.6238520884162297,
+            "delta_pct": 0.15250753939874667,
+            "base_p50": 4.216185,
+            "head_p50": 4.222614999999999,
+            "base_cv_pct": 1.177253772830527,
+            "head_cv_pct": 0.881406428086689,
+            "n": 36
+          },
+          "mutex contention spin (50 goros × 1000)": {
+            "verdict": "unchanged",
+            "significant": false,
+            "material": false,
+            "p": 0.6016446143047935,
+            "delta_pct": -3.5727421896886624,
+            "base_p50": 52.472300000000004,
+            "head_p50": 50.5976,
+            "base_cv_pct": 14.657553818014367,
+            "head_cv_pct": 9.529802192617387,
+            "n": 36
+          },
+          "mutex contention work (50 goros × 1000)": {
+            "verdict": "unchanged",
+            "significant": false,
+            "material": false,
+            "p": 0.16873536081092788,
+            "delta_pct": 0.4374939090186445,
+            "base_p50": 851.669,
+            "head_p50": 855.395,
+            "base_cv_pct": 2.7309001356775466,
+            "head_cv_pct": 1.4561650554589927,
+            "n": 36
+          },
+          "mutex contention (50 goros × 100 iter)": {
+            "verdict": "unchanged",
+            "significant": false,
+            "material": false,
+            "p": 0.4571745896875412,
+            "delta_pct": -4.120814635830166,
+            "base_p50": 36.2125,
+            "head_p50": 34.72025,
+            "base_cv_pct": 14.239089820579116,
+            "head_cv_pct": 10.440189776306937,
+            "n": 36
+          },
+          "chan ping-pong (unbuffered, 2 goros)": {
+            "verdict": "unchanged",
+            "significant": false,
+            "material": false,
+            "p": 0.5166024582343358,
+            "delta_pct": 2.4376836468759713,
+            "base_p50": 126.4315,
+            "head_p50": 129.5135,
+            "base_cv_pct": 6.330030895736671,
+            "head_cv_pct": 8.42917540377749,
+            "n": 36
+          },
+          "local fanout spawn+exit": {
+            "verdict": "unchanged",
+            "significant": false,
+            "material": false,
+            "p": 0.13288204441171114,
+            "delta_pct": 1.981966311852985,
+            "base_p50": 1609.7649999999999,
+            "head_p50": 1641.67,
+            "base_cv_pct": 5.5210849948439495,
+            "head_cv_pct": 2.9990565512643097,
+            "n": 36
+          },
+          "rwlock read (single goro)": {
+            "verdict": "unchanged",
+            "significant": false,
+            "material": false,
+            "p": 0.11732272517061437,
+            "delta_pct": -0.614169068755224,
+            "base_p50": 4.3538499999999996,
+            "head_p50": 4.32711,
+            "base_cv_pct": 3.2662719587312408,
+            "head_cv_pct": 3.121773357485559,
+            "n": 36
+          },
+          "rwlock read (4 goros, multi-vcpu)": {
+            "verdict": "unchanged",
+            "significant": false,
+            "material": true,
+            "p": 0.318951004540728,
+            "delta_pct": -5.962210936532277,
+            "base_p50": 26.23775,
+            "head_p50": 24.6734,
+            "base_cv_pct": 11.802629820183999,
+            "head_cv_pct": 9.763723557702034,
+            "n": 36
+          },
+          "rwlock read (4 goros + writer)": {
+            "verdict": "unchanged",
+            "significant": false,
+            "material": false,
+            "p": 0.715974703590526,
+            "delta_pct": -2.920017655387456,
+            "base_p50": 26.16765,
+            "head_p50": 25.403550000000003,
+            "base_cv_pct": 12.707136737892396,
+            "head_cv_pct": 12.757614111366204,
+            "n": 36
+          },
+          "rwlock write (4 goros, multi-vcpu)": {
+            "verdict": "unchanged",
+            "significant": false,
+            "material": false,
+            "p": 0.13288204441171114,
+            "delta_pct": 2.0199928679067227,
+            "base_p50": 17.386200000000002,
+            "head_p50": 17.7374,
+            "base_cv_pct": 4.71994946941139,
+            "head_cv_pct": 7.978205145430469,
+            "n": 36
+          },
+          "select wait (1 channel)": {
+            "verdict": "unchanged",
+            "significant": false,
+            "material": false,
+            "p": 0.4382534425436684,
+            "delta_pct": -1.0351845695458293,
+            "base_p50": 6.40707,
+            "head_p50": 6.340745,
+            "base_cv_pct": 1.4380323488040356,
+            "head_cv_pct": 2.3476287421837756,
+            "n": 36
+          },
+          "select wait (4 channels)": {
+            "verdict": "negligible",
+            "significant": true,
+            "material": false,
+            "p": 0.006828477226443752,
+            "delta_pct": 1.2043035193393252,
+            "base_p50": 13.1985,
+            "head_p50": 13.35745,
+            "base_cv_pct": 0.8882792462699833,
+            "head_cv_pct": 0.9444972155557319,
+            "n": 36
+          },
+          "select wait (16 channels)": {
+            "verdict": "negligible",
+            "significant": true,
+            "material": false,
+            "p": 0.023687453776663148,
+            "delta_pct": -0.24197426794408378,
+            "base_p50": 46.26525,
+            "head_p50": 46.1533,
+            "base_cv_pct": 0.864361680596523,
+            "head_cv_pct": 0.40349787955166444,
+            "n": 36
+          },
+          "select wait (64 channels)": {
+            "verdict": "unchanged",
+            "significant": false,
+            "material": false,
+            "p": 0.051681768889761504,
+            "delta_pct": -0.24112066879698824,
+            "base_p50": 179.7855,
+            "head_p50": 179.352,
+            "base_cv_pct": 0.9067478045240572,
+            "head_cv_pct": 0.5821976349131387,
+            "n": 36
+          }
+        },
+        "bench_ui_io": {
+          "ui_Read (always-available data)": {
+            "verdict": "negligible",
+            "significant": true,
+            "material": false,
+            "p": 0.025712770633917748,
+            "delta_pct": 1.3171872269727931,
+            "base_p50": 1802.705,
+            "head_p50": 1826.4499999999998,
+            "base_cv_pct": 1.2584261299557202,
+            "head_cv_pct": 1.3449163913412068,
+            "n": 36
+          },
+          "POSIX read() (data not ready, park)": {
+            "verdict": "unchanged",
+            "significant": false,
+            "material": false,
+            "p": 0.5372658192983253,
+            "delta_pct": -0.1267042302864025,
+            "base_p50": 17126.5,
+            "head_p50": 17104.8,
+            "base_cv_pct": 7.7807479688498855,
+            "head_cv_pct": 3.853161136045638,
+            "n": 36
+          },
+          "io_uring enter floor (1 SQE)": {
+            "verdict": "negligible",
+            "significant": true,
+            "material": false,
+            "p": 0.002037277670245974,
+            "delta_pct": -0.4157568153763778,
+            "base_p50": 543.587,
+            "head_p50": 541.327,
+            "base_cv_pct": 0.448377835654822,
+            "head_cv_pct": 0.8321475857780501,
+            "n": 36
+          },
+          "io_uring enter floor (8 SQE)": {
+            "verdict": "negligible",
+            "significant": true,
+            "material": false,
+            "p": 0.002515508869813221,
+            "delta_pct": -0.4511662327807262,
+            "base_p50": 133.09949999999998,
+            "head_p50": 132.499,
+            "base_cv_pct": 0.7045601403746136,
+            "head_cv_pct": 0.46144839236887636,
+            "n": 36
+          },
+          "io_uring enter floor (64 SQE)": {
+            "verdict": "unchanged",
+            "significant": false,
+            "material": false,
+            "p": 0.92436702816874,
+            "delta_pct": -0.3289861970490151,
+            "base_p50": 78.7875,
+            "head_p50": 78.5283,
+            "base_cv_pct": 0.8426204499324763,
+            "head_cv_pct": 1.3965017144086136,
+            "n": 36
+          }
+        },
+        "bench_stack": {
+          "goroutine spawn+exit (warm, MADV_FREE)": {
+            "verdict": "unchanged",
+            "significant": false,
+            "material": false,
+            "p": 0.38426671825927405,
+            "delta_pct": -1.177780038183469,
+            "base_p50": 2556.08,
+            "head_p50": 2525.975,
+            "base_cv_pct": 2.9805345162620696,
+            "head_cv_pct": 4.030420067769171,
+            "n": 36
+          },
+          "goroutine spawn+exit (warm, MADV_DONTNEED)": {
+            "verdict": "negligible",
+            "significant": true,
+            "material": false,
+            "p": 0.044531578055781784,
+            "delta_pct": 4.021150443673093,
+            "base_p50": 3702.05,
+            "head_p50": 3850.915,
+            "base_cv_pct": 5.452859324033619,
+            "head_cv_pct": 5.1665022341446765,
+            "n": 36
+          },
+          "goroutine spawn+exit (warm, keep pages)": {
+            "verdict": "unchanged",
+            "significant": false,
+            "material": false,
+            "p": 0.2481688090102876,
+            "delta_pct": -3.3529340066287454,
+            "base_p50": 726.0805,
+            "head_p50": 701.7355,
+            "base_cv_pct": 9.928432763207315,
+            "head_cv_pct": 8.81248677642865,
+            "n": 36
+          },
+          "goroutine spawn+exit (warm, 4MB budget)": {
+            "verdict": "unchanged",
+            "significant": false,
+            "material": false,
+            "p": 0.5798008895737141,
+            "delta_pct": 0.7091139018920738,
+            "base_p50": 3313.29,
+            "head_p50": 3336.785,
+            "base_cv_pct": 7.216746361493745,
+            "head_cv_pct": 7.313204571927745,
+            "n": 36
+          },
+          "stack pool RSS (MADV_FREE)": {
+            "verdict": "unchanged",
+            "significant": false,
+            "material": false,
+            "p": 0.715974703590526,
+            "delta_pct": -3.0308410600381435,
+            "base_p50": 15.207,
+            "head_p50": 14.7461,
+            "base_cv_pct": 17.798347879687967,
+            "head_cv_pct": 10.721209884066536,
+            "n": 36
+          },
+          "stack pool RSS (MADV_DONTNEED)": {
+            "verdict": "unchanged",
+            "significant": false,
+            "material": false,
+            "p": 0.9242795000948525,
+            "delta_pct": -0.05414320461133221,
+            "base_p50": 3.60156,
+            "head_p50": 3.59961,
+            "base_cv_pct": 6.754245322825902,
+            "head_cv_pct": 8.887115434841936,
+            "n": 36
+          },
+          "stack pool RSS (keep pages)": {
+            "verdict": "unchanged",
+            "significant": false,
+            "material": true,
+            "p": 0.10323091160761222,
+            "delta_pct": -8.66742332451038,
+            "base_p50": 23.48045,
+            "head_p50": 21.445300000000003,
+            "base_cv_pct": 9.693622064971223,
+            "head_cv_pct": 9.74108487667168,
+            "n": 36
+          },
+          "VMA count (1000 goroutines)": {
+            "verdict": "unchanged",
+            "significant": false,
+            "material": false,
+            "p": 1,
+            "delta_pct": 0,
+            "base_p50": 2022,
+            "head_p50": 2022,
+            "base_cv_pct": 0,
+            "head_cv_pct": 0.02398572194194821,
+            "n": 36
+          },
+          "goroutine spawn+exit (deep stack, 64KB)": {
+            "verdict": "unchanged",
+            "significant": false,
+            "material": false,
+            "p": 0.9118263120057795,
+            "delta_pct": 0.7652089255343968,
+            "base_p50": 8319.95,
+            "head_p50": 8383.615,
+            "base_cv_pct": 8.347813300489186,
+            "head_cv_pct": 7.824322019793392,
+            "n": 36
+          },
+          "stack pool RSS (deep stack, keep pages)": {
+            "verdict": "unchanged",
+            "significant": false,
+            "material": false,
+            "p": 0.5371872379443063,
+            "delta_pct": 0.9617700459463512,
+            "base_p50": 215.904,
+            "head_p50": 217.9805,
+            "base_cv_pct": 13.099841889174987,
+            "head_cv_pct": 14.246420957302098,
+            "n": 36
+          },
+          "stack pool RSS (deep stack, DONTNEED)": {
+            "verdict": "improved",
+            "significant": true,
+            "material": true,
+            "p": 0.000018402154583929686,
+            "delta_pct": -6.764371855018046,
+            "base_p50": 3.464845,
+            "head_p50": 3.23047,
+            "base_cv_pct": 4.672115903539531,
+            "head_cv_pct": 3.81996862908765,
+            "n": 36
+          }
+        },
+        "bench_idle": {
+          "idle CPU (UI_IDLE_WAIT_MS=10)": {
+            "verdict": "unchanged",
+            "significant": false,
+            "material": false,
+            "p": 0.08085551657571322,
+            "delta_pct": 3.302446613385438,
+            "base_p50": 8.61967,
+            "head_p50": 8.90433,
+            "base_cv_pct": 2.707304020827197,
+            "head_cv_pct": 0.9802818741320012,
+            "n": 6
+          },
+          "idle CPU (UI_IDLE_WAIT_MS=100)": {
+            "verdict": "unchanged",
+            "significant": false,
+            "material": false,
+            "p": 0.19043039829489095,
+            "delta_pct": 4.137449155291603,
+            "base_p50": 1.60292,
+            "head_p50": 1.66924,
+            "base_cv_pct": 7.494357266460823,
+            "head_cv_pct": 2.758062342287557,
+            "n": 6
+          },
+          "idle CPU (UI_IDLE_WAIT_MS=1000)": {
+            "verdict": "unchanged",
+            "significant": false,
+            "material": true,
+            "p": 0.38273301090685896,
+            "delta_pct": -13.238283012078117,
+            "base_p50": 0.591897,
+            "head_p50": 0.51354,
+            "base_cv_pct": 16.49260816188573,
+            "head_cv_pct": 5.311216698777848,
+            "n": 6
+          }
+        }
+      },
+      "syscalls": {
+        "bench_ui": {
+          "goroutine spawn+exit": {
+            "total": {
+              "mprotect": 2004,
+              "munmap": 37,
+              "mmap": 39,
+              "futex": 2,
+              "clone3": 3,
+              "write": 17,
+              "ppoll": 2,
+              "read": 7,
+              "madvise": 3
+            },
+            "per_op": {
+              "mprotect": 1.002,
+              "munmap": 0.019,
+              "mmap": 0.02,
+              "futex": 0.001,
+              "clone3": 0.002,
+              "write": 0.009,
+              "ppoll": 0.001,
+              "read": 0.004,
+              "madvise": 0.002
+            },
+            "ops": 2000
+          },
+          "goroutine spawn+exit (warm, pool hit)": {
+            "total": {
+              "ppoll": 752,
+              "mprotect": 2134,
+              "read": 1571,
+              "write": 880,
+              "munmap": 39,
+              "mmap": 40,
+              "clone3": 3,
+              "futex": 1,
+              "madvise": 3
+            },
+            "per_op": {
+              "ppoll": 0.42,
+              "mprotect": 1.191,
+              "read": 0.877,
+              "write": 0.491,
+              "munmap": 0.022,
+              "mmap": 0.022,
+              "clone3": 0.002,
+              "futex": 0.001,
+              "madvise": 0.002
+            },
+            "ops": 1792
+          },
+          "chan send+recv (buffered)": {
+            "total": {
+              "mprotect": 257,
+              "munmap": 5,
+              "mmap": 5,
+              "write": 10,
+              "read": 3
+            },
+            "per_op": {
+              "mprotect": 0.129,
+              "munmap": 0.003,
+              "mmap": 0.003,
+              "write": 0.005,
+              "read": 0.002
+            },
+            "ops": 2000
+          },
+          "chan try_send+recv": {
+            "total": {
+              "mprotect": 257,
+              "munmap": 5,
+              "write": 10,
+              "mmap": 5,
+              "read": 3
+            },
+            "per_op": {
+              "mprotect": 0.129,
+              "munmap": 0.003,
+              "write": 0.005,
+              "mmap": 0.003,
+              "read": 0.002
+            },
+            "ops": 2000
+          },
+          "mutex lock+unlock (uncontested)": {
+            "total": {
+              "mprotect": 257,
+              "munmap": 5,
+              "write": 10,
+              "mmap": 5,
+              "read": 3
+            },
+            "per_op": {
+              "mprotect": 0.129,
+              "munmap": 0.003,
+              "write": 0.005,
+              "mmap": 0.003,
+              "read": 0.002
+            },
+            "ops": 2000
+          },
+          "mutex trylock+unlock (uncontested)": {
+            "total": {
+              "mprotect": 257,
+              "munmap": 5,
+              "mmap": 5,
+              "write": 10,
+              "read": 3
+            },
+            "per_op": {
+              "mprotect": 0.129,
+              "munmap": 0.003,
+              "mmap": 0.003,
+              "write": 0.005,
+              "read": 0.002
+            },
+            "ops": 2000
+          },
+          "mutex contention spin (50 goros × 1000)": {
+            "total": {
+              "mprotect": 260,
+              "munmap": 9,
+              "mmap": 11,
+              "clone3": 3,
+              "write": 17,
+              "futex": 1,
+              "ppoll": 2,
+              "read": 7,
+              "madvise": 3
+            },
+            "per_op": {
+              "mprotect": 0.005,
+              "munmap": 0,
+              "mmap": 0,
+              "clone3": 0,
+              "write": 0,
+              "futex": 0,
+              "ppoll": 0,
+              "read": 0,
+              "madvise": 0
+            },
+            "ops": 50000
+          },
+          "mutex contention work (50 goros × 1000)": {
+            "total": {
+              "ppoll": 379,
+              "read": 763,
+              "write": 419,
+              "mprotect": 260,
+              "munmap": 9,
+              "mmap": 11,
+              "futex": 1,
+              "madvise": 3,
+              "clone3": 3
+            },
+            "per_op": {
+              "ppoll": 0.008,
+              "read": 0.015,
+              "write": 0.008,
+              "mprotect": 0.005,
+              "munmap": 0,
+              "mmap": 0,
+              "futex": 0,
+              "madvise": 0,
+              "clone3": 0
+            },
+            "ops": 50000
+          },
+          "mutex contention (50 goros × 100 iter)": {
+            "total": {
+              "mprotect": 260,
+              "mmap": 11,
+              "clone3": 3,
+              "write": 17,
+              "munmap": 9,
+              "futex": 1,
+              "read": 3,
+              "madvise": 3
+            },
+            "per_op": {
+              "mprotect": 0.052,
+              "mmap": 0.002,
+              "clone3": 0.001,
+              "write": 0.003,
+              "munmap": 0.002,
+              "futex": 0,
+              "read": 0.001,
+              "madvise": 0.001
+            },
+            "ops": 5000
+          },
+          "chan ping-pong (unbuffered, 2 goros)": {
+            "total": {
+              "mprotect": 262,
+              "mmap": 13,
+              "clone3": 3,
+              "write": 17,
+              "munmap": 12,
+              "read": 10,
+              "madvise": 3,
+              "futex": 1,
+              "ppoll": 3
+            },
+            "per_op": {
+              "mprotect": 0.052,
+              "mmap": 0.003,
+              "clone3": 0.001,
+              "write": 0.003,
+              "munmap": 0.002,
+              "read": 0.002,
+              "madvise": 0.001,
+              "futex": 0,
+              "ppoll": 0.001
+            },
+            "ops": 5000
+          },
+          "local fanout spawn+exit": {
+            "total": {
+              "ppoll": 692,
+              "mprotect": 2094,
+              "read": 1449,
+              "write": 823,
+              "munmap": 39,
+              "mmap": 40,
+              "futex": 1,
+              "clone3": 3,
+              "madvise": 3
+            },
+            "per_op": {
+              "ppoll": 0.346,
+              "mprotect": 1.047,
+              "read": 0.725,
+              "write": 0.412,
+              "munmap": 0.02,
+              "mmap": 0.02,
+              "futex": 0.001,
+              "clone3": 0.002,
+              "madvise": 0.002
+            },
+            "ops": 2000
+          },
+          "rwlock read (single goro)": {
+            "total": {
+              "mprotect": 260,
+              "munmap": 9,
+              "mmap": 11,
+              "clone3": 3,
+              "write": 17,
+              "futex": 2,
+              "madvise": 3,
+              "read": 3
+            },
+            "per_op": {
+              "mprotect": 0.13,
+              "munmap": 0.005,
+              "mmap": 0.006,
+              "clone3": 0.002,
+              "write": 0.009,
+              "futex": 0.001,
+              "madvise": 0.002,
+              "read": 0.002
+            },
+            "ops": 2000
+          },
+          "rwlock read (4 goros, multi-vcpu)": {
+            "total": {
+              "mprotect": 260,
+              "munmap": 9,
+              "clone3": 3,
+              "mmap": 11,
+              "write": 17,
+              "madvise": 3,
+              "futex": 1,
+              "read": 3
+            },
+            "per_op": {
+              "mprotect": 0.13,
+              "munmap": 0.005,
+              "clone3": 0.002,
+              "mmap": 0.006,
+              "write": 0.009,
+              "madvise": 0.002,
+              "futex": 0.001,
+              "read": 0.002
+            },
+            "ops": 2000
+          },
+          "rwlock read (4 goros + writer)": {
+            "total": {
+              "mprotect": 260,
+              "ppoll": 3,
+              "munmap": 9,
+              "futex": 1,
+              "write": 17,
+              "mmap": 11,
+              "read": 9,
+              "clone3": 3,
+              "madvise": 3
+            },
+            "per_op": {
+              "mprotect": 0.13,
+              "ppoll": 0.002,
+              "munmap": 0.005,
+              "futex": 0.001,
+              "write": 0.009,
+              "mmap": 0.006,
+              "read": 0.005,
+              "clone3": 0.002,
+              "madvise": 0.002
+            },
+            "ops": 2000
+          },
+          "rwlock write (4 goros, multi-vcpu)": {
+            "total": {
+              "mprotect": 260,
+              "munmap": 9,
+              "clone3": 3,
+              "mmap": 11,
+              "write": 17,
+              "futex": 2,
+              "madvise": 3,
+              "read": 3
+            },
+            "per_op": {
+              "mprotect": 0.13,
+              "munmap": 0.005,
+              "clone3": 0.002,
+              "mmap": 0.006,
+              "write": 0.009,
+              "futex": 0.001,
+              "madvise": 0.002,
+              "read": 0.002
+            },
+            "ops": 2000
+          },
+          "select wait (1 channel)": {
+            "total": {
+              "mprotect": 257,
+              "munmap": 5,
+              "write": 10,
+              "mmap": 5,
+              "read": 3
+            },
+            "per_op": {
+              "mprotect": 0.129,
+              "munmap": 0.003,
+              "write": 0.005,
+              "mmap": 0.003,
+              "read": 0.002
+            },
+            "ops": 2000
+          },
+          "select wait (4 channels)": {
+            "total": {
+              "mprotect": 257,
+              "munmap": 5,
+              "write": 10,
+              "mmap": 5,
+              "read": 3
+            },
+            "per_op": {
+              "mprotect": 0.129,
+              "munmap": 0.003,
+              "write": 0.005,
+              "mmap": 0.003,
+              "read": 0.002
+            },
+            "ops": 2000
+          },
+          "select wait (16 channels)": {
+            "total": {
+              "mprotect": 257,
+              "munmap": 5,
+              "write": 10,
+              "mmap": 5,
+              "read": 3
+            },
+            "per_op": {
+              "mprotect": 0.129,
+              "munmap": 0.003,
+              "write": 0.005,
+              "mmap": 0.003,
+              "read": 0.002
+            },
+            "ops": 2000
+          },
+          "select wait (64 channels)": {
+            "total": {
+              "mprotect": 257,
+              "mmap": 5,
+              "write": 10,
+              "read": 3,
+              "munmap": 5
+            },
+            "per_op": {
+              "mprotect": 0.129,
+              "mmap": 0.003,
+              "write": 0.005,
+              "read": 0.002,
+              "munmap": 0.003
+            },
+            "ops": 2000
+          }
+        },
+        "bench_ui_io": {
+          "ui_Read (always-available data)": {
+            "total": {
+              "ppoll": 9,
+              "io_uring_enter": 6096,
+              "write": 6116,
+              "mprotect": 260,
+              "munmap": 12,
+              "mmap": 14,
+              "futex": 1,
+              "clone3": 3,
+              "read": 9,
+              "madvise": 3,
+              "io_uring_setup": 1
+            },
+            "per_op": {
+              "ppoll": 0.001,
+              "io_uring_enter": 1,
+              "write": 1.003,
+              "mprotect": 0.043,
+              "munmap": 0.002,
+              "mmap": 0.002,
+              "futex": 0,
+              "clone3": 0,
+              "read": 0.001,
+              "madvise": 0,
+              "io_uring_setup": 0
+            },
+            "ops": 6096
+          },
+          "POSIX read() (data not ready, park)": {
+            "total": {
+              "futex": 2,
+              "read": 4002,
+              "write": 4010,
+              "clone3": 2,
+              "madvise": 2,
+              "mprotect": 3,
+              "mmap": 2
+            },
+            "per_op": {
+              "futex": 0.001,
+              "read": 2.001,
+              "write": 2.005,
+              "clone3": 0.001,
+              "madvise": 0.001,
+              "mprotect": 0.002,
+              "mmap": 0.001
+            },
+            "ops": 2000
+          },
+          "io_uring enter floor (1 SQE)": {
+            "total": {
+              "io_uring_enter": 2000,
+              "write": 13,
+              "munmap": 3,
+              "read": 1,
+              "mmap": 3,
+              "mprotect": 1,
+              "io_uring_setup": 1
+            },
+            "per_op": {
+              "io_uring_enter": 1,
+              "write": 0.007,
+              "munmap": 0.002,
+              "read": 0.001,
+              "mmap": 0.002,
+              "mprotect": 0.001,
+              "io_uring_setup": 0.001
+            },
+            "ops": 2000
+          },
+          "io_uring enter floor (8 SQE)": {
+            "total": {
+              "io_uring_enter": 250,
+              "write": 13,
+              "mmap": 3,
+              "munmap": 3,
+              "io_uring_setup": 1,
+              "read": 1,
+              "mprotect": 1
+            },
+            "per_op": {
+              "io_uring_enter": 0.125,
+              "write": 0.007,
+              "mmap": 0.002,
+              "munmap": 0.002,
+              "io_uring_setup": 0.001,
+              "read": 0.001,
+              "mprotect": 0.001
+            },
+            "ops": 2000
+          },
+          "io_uring enter floor (64 SQE)": {
+            "total": {
+              "io_uring_enter": 32,
+              "write": 13,
+              "munmap": 3,
+              "read": 1,
+              "mmap": 3,
+              "mprotect": 1,
+              "io_uring_setup": 1
+            },
+            "per_op": {
+              "io_uring_enter": 0.016,
+              "write": 0.006,
+              "munmap": 0.001,
+              "read": 0,
+              "mmap": 0.001,
+              "mprotect": 0,
+              "io_uring_setup": 0
+            },
+            "ops": 2048
+          }
+        },
+        "bench_stack": {
+          "goroutine spawn+exit (warm, MADV_FREE)": {
+            "total": {
+              "ppoll": 31,
+              "madvise": 2116,
+              "mprotect": 1000,
+              "munmap": 25,
+              "mmap": 25,
+              "read": 66,
+              "write": 46,
+              "clone3": 3,
+              "futex": 1
+            },
+            "per_op": {
+              "ppoll": 0.016,
+              "madvise": 1.058,
+              "mprotect": 0.5,
+              "munmap": 0.013,
+              "mmap": 0.013,
+              "read": 0.033,
+              "write": 0.023,
+              "clone3": 0.002,
+              "futex": 0.001
+            },
+            "ops": 2000
+          },
+          "goroutine spawn+exit (warm, MADV_DONTNEED)": {
+            "total": {
+              "ppoll": 15,
+              "madvise": 2052,
+              "mprotect": 663,
+              "munmap": 22,
+              "mmap": 21,
+              "read": 34,
+              "write": 28,
+              "futex": 1,
+              "clone3": 3
+            },
+            "per_op": {
+              "ppoll": 0.008,
+              "madvise": 1.026,
+              "mprotect": 0.332,
+              "munmap": 0.011,
+              "mmap": 0.011,
+              "read": 0.017,
+              "write": 0.014,
+              "futex": 0.001,
+              "clone3": 0.002
+            },
+            "ops": 2000
+          },
+          "goroutine spawn+exit (warm, keep pages)": {
+            "total": {
+              "ppoll": 665,
+              "mprotect": 2130,
+              "read": 1378,
+              "write": 780,
+              "munmap": 39,
+              "mmap": 40,
+              "clone3": 3,
+              "madvise": 3,
+              "futex": 1
+            },
+            "per_op": {
+              "ppoll": 0.333,
+              "mprotect": 1.065,
+              "read": 0.689,
+              "write": 0.39,
+              "munmap": 0.02,
+              "mmap": 0.02,
+              "clone3": 0.002,
+              "madvise": 0.002,
+              "futex": 0.001
+            },
+            "ops": 2000
+          },
+          "goroutine spawn+exit (warm, 4MB budget)": {
+            "total": {
+              "ppoll": 46,
+              "madvise": 2052,
+              "mprotect": 1040,
+              "munmap": 28,
+              "mmap": 27,
+              "read": 95,
+              "write": 63,
+              "futex": 1,
+              "clone3": 3
+            },
+            "per_op": {
+              "ppoll": 0.023,
+              "madvise": 1.026,
+              "mprotect": 0.52,
+              "munmap": 0.014,
+              "mmap": 0.014,
+              "read": 0.048,
+              "write": 0.032,
+              "futex": 0.001,
+              "clone3": 0.002
+            },
+            "ops": 2000
+          },
+          "stack pool RSS (MADV_FREE)": {
+            "total": {
+              "ppoll": 18,
+              "madvise": 2052,
+              "mprotect": 795,
+              "munmap": 24,
+              "mmap": 23,
+              "read": 42,
+              "write": 34,
+              "futex": 1,
+              "clone3": 3
+            },
+            "per_op": {
+              "ppoll": 0.009,
+              "madvise": 1.026,
+              "mprotect": 0.398,
+              "munmap": 0.012,
+              "mmap": 0.012,
+              "read": 0.021,
+              "write": 0.017,
+              "futex": 0.001,
+              "clone3": 0.002
+            },
+            "ops": 2000
+          },
+          "stack pool RSS (MADV_DONTNEED)": {
+            "total": {
+              "ppoll": 55,
+              "madvise": 2052,
+              "mprotect": 992,
+              "munmap": 27,
+              "mmap": 26,
+              "read": 117,
+              "write": 84,
+              "clone3": 3,
+              "futex": 1
+            },
+            "per_op": {
+              "ppoll": 0.028,
+              "madvise": 1.026,
+              "mprotect": 0.496,
+              "munmap": 0.014,
+              "mmap": 0.013,
+              "read": 0.059,
+              "write": 0.042,
+              "clone3": 0.002,
+              "futex": 0.001
+            },
+            "ops": 2000
+          },
+          "stack pool RSS (keep pages)": {
+            "total": {
+              "ppoll": 694,
+              "mprotect": 2128,
+              "read": 1449,
+              "munmap": 39,
+              "write": 828,
+              "mmap": 40,
+              "futex": 2,
+              "clone3": 3,
+              "madvise": 3
+            },
+            "per_op": {
+              "ppoll": 0.347,
+              "mprotect": 1.064,
+              "read": 0.725,
+              "munmap": 0.02,
+              "write": 0.414,
+              "mmap": 0.02,
+              "futex": 0.001,
+              "clone3": 0.002,
+              "madvise": 0.002
+            },
+            "ops": 2000
+          },
+          "VMA count (1000 goroutines)": {
+            "total": {
+              "mprotect": 2004,
+              "munmap": 37,
+              "read": 229,
+              "mmap": 39,
+              "write": 20,
+              "futex": 1,
+              "ppoll": 2,
+              "clone3": 3,
+              "madvise": 3
+            },
+            "per_op": {
+              "mprotect": 1.002,
+              "munmap": 0.019,
+              "read": 0.115,
+              "mmap": 0.02,
+              "write": 0.01,
+              "futex": 0.001,
+              "ppoll": 0.001,
+              "clone3": 0.002,
+              "madvise": 0.002
+            },
+            "ops": 2000
+          },
+          "goroutine spawn+exit (deep stack, 64KB)": {
+            "total": {
+              "ppoll": 9,
+              "madvise": 2052,
+              "mprotect": 869,
+              "munmap": 25,
+              "mmap": 24,
+              "read": 22,
+              "write": 21,
+              "futex": 1,
+              "clone3": 3
+            },
+            "per_op": {
+              "ppoll": 0.005,
+              "madvise": 1.026,
+              "mprotect": 0.435,
+              "munmap": 0.013,
+              "mmap": 0.012,
+              "read": 0.011,
+              "write": 0.011,
+              "futex": 0.001,
+              "clone3": 0.002
+            },
+            "ops": 2000
+          },
+          "stack pool RSS (deep stack, keep pages)": {
+            "total": {
+              "ppoll": 35,
+              "mprotect": 685,
+              "munmap": 18,
+              "read": 75,
+              "mmap": 19,
+              "write": 60,
+              "futex": 1,
+              "clone3": 3,
+              "madvise": 3
+            },
+            "per_op": {
+              "ppoll": 0.018,
+              "mprotect": 0.343,
+              "munmap": 0.009,
+              "read": 0.038,
+              "mmap": 0.01,
+              "write": 0.03,
+              "futex": 0.001,
+              "clone3": 0.002,
+              "madvise": 0.002
+            },
+            "ops": 2000
+          },
+          "stack pool RSS (deep stack, DONTNEED)": {
+            "total": {
+              "ppoll": 9,
+              "madvise": 2052,
+              "mprotect": 922,
+              "munmap": 26,
+              "mmap": 25,
+              "write": 24,
+              "read": 23,
+              "futex": 1,
+              "clone3": 3
+            },
+            "per_op": {
+              "ppoll": 0.005,
+              "madvise": 1.026,
+              "mprotect": 0.461,
+              "munmap": 0.013,
+              "mmap": 0.013,
+              "write": 0.012,
+              "read": 0.012,
+              "futex": 0.001,
+              "clone3": 0.002
+            },
+            "ops": 2000
+          }
+        },
+        "bench_idle": {
+          "idle CPU (UI_IDLE_WAIT_MS=10)": {
+            "total": {
+              "ppoll": 396,
+              "mprotect": 260,
+              "munmap": 9,
+              "futex": 1,
+              "write": 24,
+              "madvise": 3,
+              "clone3": 3,
+              "mmap": 11,
+              "read": 9
+            },
+            "per_op": {
+              "ppoll": 0.396,
+              "mprotect": 0.26,
+              "munmap": 0.009,
+              "futex": 0.001,
+              "write": 0.024,
+              "madvise": 0.003,
+              "clone3": 0.003,
+              "mmap": 0.011,
+              "read": 0.009
+            },
+            "ops": 1000
+          },
+          "idle CPU (UI_IDLE_WAIT_MS=100)": {
+            "total": {
+              "ppoll": 40,
+              "mprotect": 260,
+              "munmap": 9,
+              "futex": 1,
+              "write": 24,
+              "mmap": 11,
+              "clone3": 3,
+              "read": 9,
+              "madvise": 3
+            },
+            "per_op": {
+              "ppoll": 0.04,
+              "mprotect": 0.26,
+              "munmap": 0.009,
+              "futex": 0.001,
+              "write": 0.024,
+              "mmap": 0.011,
+              "clone3": 0.003,
+              "read": 0.009,
+              "madvise": 0.003
+            },
+            "ops": 1000
+          },
+          "idle CPU (UI_IDLE_WAIT_MS=1000)": {
+            "total": {
+              "mprotect": 260,
+              "ppoll": 5,
+              "munmap": 9,
+              "futex": 2,
+              "write": 24,
+              "mmap": 11,
+              "madvise": 3,
+              "read": 9,
+              "clone3": 3
+            },
+            "per_op": {
+              "mprotect": 0.26,
+              "ppoll": 0.005,
+              "munmap": 0.009,
+              "futex": 0.002,
+              "write": 0.024,
+              "mmap": 0.011,
+              "madvise": 0.003,
+              "read": 0.009,
+              "clone3": 0.003
+            },
+            "ops": 1000
+          }
+        }
+      }
     }
   ],
-  "generated_at": "2026-12-04T04:42:57Z"
+  "generated_at": "2026-12-05T10:36:39Z"
 }
