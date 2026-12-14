@@ -431,16 +431,29 @@ void          ui_waitq_wake_one(ui_WaitQ *q);
 void          ui_waitq_wake_all(ui_WaitQ *q);
 int           ui_waitq_count(ui_WaitQ *q);
 
-/* ── Batch recv — 堆分配；drain 收割完该批全部 CQE 后释放。
- * 不能放调用者栈上：残留 CQE（数据或 ECANCELED）可能在函数返回后
- * 才到达，届时栈帧已死，drain 解引用 &batch 即 use-after-scope。 ── */
-struct ui_RecvBatch {
-    ui_Goro  *goro;
-    int       count;   /* protected by lock */
-    int       active;  /* 1 while caller is still waiting; protected by lock */
-    unsigned  total;   /* read-only after submit */
+/* ── Batch send/recv ──
+ * 堆分配；drain 收割完该批全部 CQE 后才释放。不能放调用者栈上：
+ * 残留 CQE（数据或 ECANCELED）可能在函数返回后才到达，届时栈帧已死，
+ * drain 解引用 &batch 即 use-after-scope。每个 SQE 的 user_data 指向
+ * 自己的 op 槽（|2），drain 由槽找回 batch 与 msgvec 下标，从而回填
+ * 每条消息的 msg_len。 */
+struct ui_BatchOp {
+    struct ui_Batch *batch;
+    unsigned         index;
+};
+
+struct ui_Batch {
+    ui_Goro           *goro;
+    struct mmsghdr    *msgvec;
+    unsigned           total;   /* read-only after submit */
+    int                count;   /* CQEs reaped; protected by lock */
+    int                ok;      /* res >= 0; protected by lock */
+    int                first_err; /* first negative res; protected by lock */
+    int                want_all;  /* caller waits for every CQE; protected */
+    int                active;    /* caller is still waiting; protected */
     pthread_spinlock_t lock;
-    int       refs;    /* caller + ring; last one frees */
+    int                refs;      /* caller + ring; last one frees */
+    struct ui_BatchOp  ops[];
 };
 
 #endif

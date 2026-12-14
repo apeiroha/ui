@@ -190,10 +190,120 @@ static void test_udp_workers(void) {
     PASS();
 }
 
+/* ── mmsg 批量收发：条数/每条 msg_len/取消后 socket 仍可用 ── */
+
+#define CHECK(c, m) do { if (!(c)) FAIL(m); } while (0)
+
+static void udp_connected_pair(int *srv, int *cli) {
+    *srv = socket(AF_INET, SOCK_DGRAM | SOCK_CLOEXEC, 0);
+    struct sockaddr_in a;
+    memset(&a, 0, sizeof(a));
+    a.sin_family = AF_INET;
+    a.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    bind(*srv, (struct sockaddr *)&a, sizeof(a));
+    socklen_t sl = sizeof(a);
+    getsockname(*srv, (struct sockaddr *)&a, &sl);
+    *cli = socket(AF_INET, SOCK_DGRAM | SOCK_CLOEXEC, 0);
+    connect(*cli, (struct sockaddr *)&a, sizeof(a));
+}
+
+static void batch_msg_init(struct mmsghdr *m, struct iovec *iov,
+                           void *buf, size_t len) {
+    iov->iov_base = buf;
+    iov->iov_len = len;
+    memset(m, 0, sizeof(*m));
+    m->msg_hdr.msg_iov = iov;
+    m->msg_hdr.msg_iovlen = 1;
+}
+
+static void batch_worker(void) {
+    enum { N = 8 };
+    int srv, cli;
+    udp_connected_pair(&srv, &cli);
+
+    struct mmsghdr sv[N], rv[N];
+    struct iovec si[N], ri[N];
+    struct sockaddr_storage peer[N];
+    char sb[N][32], rb[N][32];
+    int sent_total = 0;
+
+    for (int i = 0; i < N; i++) {
+        int len = snprintf(sb[i], sizeof(sb[i]), "batch-%d-payload", i);
+        batch_msg_init(&sv[i], &si[i], sb[i], (size_t)len);
+        batch_msg_init(&rv[i], &ri[i], rb[i], sizeof(rb[i]));
+        memset(&peer[i], 0, sizeof(peer[i]));
+        rv[i].msg_hdr.msg_name = &peer[i];
+        rv[i].msg_hdr.msg_namelen = sizeof(peer[i]);
+        sent_total += len;
+    }
+
+    /* sendmmsg：返回消息条数，逐条回填 msg_len */
+    int ns = (int)ui_SendMMsg(cli, sv, N, 0);
+    CHECK(ns == N, "sendmmsg returns N");
+    for (int i = 0; i < N; i++)
+        CHECK(sv[i].msg_len == si[i].iov_len, "sendmmsg msg_len");
+
+    /* recvmmsg：默认等满 vlen，逐条回填 msg_len */
+    int nr = (int)ui_RecvMMsg(srv, rv, N, 0);
+    CHECK(nr == N, "recvmmsg returns N");
+    int recv_total = 0;
+    for (int i = 0; i < N; i++) {
+        recv_total += (int)rv[i].msg_len;
+        if (rv[i].msg_len > 0) {
+            CHECK(peer[i].ss_family == AF_INET, "recvmsg source family");
+            CHECK(rv[i].msg_hdr.msg_namelen == sizeof(struct sockaddr_in),
+                  "recvmsg writes back msg_namelen");
+        }
+    }
+    CHECK(recv_total == sent_total, "recvmmsg total bytes");
+
+    /* RecvBatch：队列里只有 3 个报文，剩下的 op 必须被精确取消，
+     * 且返回的 3 条长度正确。 */
+    char three[3][16] = {"aaa", "bb", "c"};
+    int three_total = 0;
+    for (int i = 0; i < 3; i++) {
+        ssize_t w = send(cli, three[i], strlen(three[i]), 0);
+        CHECK(w == (ssize_t)strlen(three[i]), "send 3");
+        three_total += (int)strlen(three[i]);
+    }
+
+    for (int i = 0; i < N; i++)
+        batch_msg_init(&rv[i], &ri[i], rb[i], sizeof(rb[i]));
+    int nb = (int)ui_RecvBatch(srv, rv, N, 0);
+    CHECK(nb == 3, "RecvBatch returns queued 3");
+    int btotal = 0;
+    for (int i = 0; i < N; i++)
+        btotal += (int)rv[i].msg_len;
+    CHECK(btotal == three_total, "RecvBatch total bytes");
+
+    /* 取消不能把 socket 弄坏：再来一个报文仍可收到。 */
+    send(cli, "z", 1, 0);
+    for (int i = 0; i < 2; i++)
+        batch_msg_init(&rv[i], &ri[i], rb[i], sizeof(rb[i]));
+    int nz = (int)ui_RecvBatch(srv, rv, 2, 0);
+    CHECK(nz == 1 && rv[0].msg_len + rv[1].msg_len == 1, "socket alive after cancel");
+
+    close(cli);
+    close(srv);
+}
+
+static void test_udp_batch(void) {
+    TEST("UDP mmsg batch (SendMMsg/RecvMMsg/RecvBatch)");
+    int before = test_failed;
+    setenv("UI_NVCPUS", "4", 1);
+    ASSERT(ui_Init() == 0, "ui_Init");
+    ui_Go(batch_worker);
+    ui_Run();
+    ui_Fini();
+    unsetenv("UI_NVCPUS");
+    if (test_failed == before) PASS();
+}
+
 int main(void) {
     printf("=== UDP concurrent echo ===\n\n");
     test_udp_pingpong();
     test_udp_workers();
+    test_udp_batch();
     printf("\n=== %d passed, %d failed ===\n", test_passed, test_failed);
     return test_failed > 0 ? 1 : 0;
 }

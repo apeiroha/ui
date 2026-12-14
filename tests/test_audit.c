@@ -20,7 +20,7 @@
 extern int ui_debug_foreign_drain;
 #endif
 #ifdef UI_DEBUG_RECVBATCH
-extern int ui_debug_recvbatch_live;
+extern int ui_debug_batch_live;
 #endif
 
 static int failures;
@@ -266,7 +266,7 @@ static void r5_logic(void)
     int n = ui_RecvBatch(sv[0], msgvec, 4, 0);
     ui_Sleep(150);
 #ifdef UI_DEBUG_RECVBATCH
-    int live = __atomic_load_n(&ui_debug_recvbatch_live, __ATOMIC_RELAXED);
+    int live = __atomic_load_n(&ui_debug_batch_live, __ATOMIC_RELAXED);
 #else
     int live = 0;
 #endif
