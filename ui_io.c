@@ -4,7 +4,7 @@
 int ui_debug_foreign_drain;
 #endif
 #ifdef UI_DEBUG_RECVBATCH
-int ui_debug_recvbatch_live;
+int ui_debug_batch_live;
 #endif
 
 #include <stdarg.h>
@@ -551,21 +551,27 @@ ui_uring_drain(ui_vCPU *v)
         }
         else if (cqe->user_data & 2)
         {
-            /* ── Batch recv completion ── */
-            struct ui_RecvBatch *b = (struct ui_RecvBatch *)(uintptr_t)(cqe->user_data & ~3ULL);
-            unsigned total;
-            int n;
+            /* ── Batch send/recv completion ──
+             * user_data = &batch->ops[i] | 2; the slot maps the CQE back
+             * to its msgvec index so msg_len is filled in per message. */
+            struct ui_BatchOp *op =
+                (struct ui_BatchOp *)(uintptr_t)(cqe->user_data & ~3ULL);
+            struct ui_Batch *b = op->batch;
+            int res = cqe->res;
 
             pthread_spin_lock(&b->lock);
-            total = b->total;
-            n = ++b->count;
-            if (b->active && n == 1)
-            {
-                if (b->goro != v->current)
-                    ui_wakeup(b->goro);
-                else
-                    b->goro->state = UI_READY;
-            }
+            b->msgvec[op->index].msg_len = res > 0 ? (unsigned)res : 0;
+            if (res >= 0)
+                b->ok++;
+            else if (b->first_err == 0)
+                b->first_err = res;
+            b->count++;
+
+            int ready = b->want_all ? (b->count == (int)b->total)
+                                    : (b->count >= 1);
+            if (b->active && ready && b->goro != v->current)
+                ui_wakeup(b->goro);
+            int done = b->count == (int)b->total;
             pthread_spin_unlock(&b->lock);
 
             if (v->uring_pending > 0)
@@ -573,13 +579,12 @@ ui_uring_drain(ui_vCPU *v)
 
             /* The ring's reference is dropped once every submitted op has
              * produced a CQE (data or ECANCELED).  The caller drops its
-             * own reference after it finishes reading count. */
-            if ((unsigned)n == total &&
-                __atomic_sub_fetch(&b->refs, 1, __ATOMIC_ACQ_REL) == 0)
+             * own reference after it finishes reading the results. */
+            if (done && __atomic_sub_fetch(&b->refs, 1, __ATOMIC_ACQ_REL) == 0)
             {
                 pthread_spin_destroy(&b->lock);
 #ifdef UI_DEBUG_RECVBATCH
-                __atomic_fetch_sub(&ui_debug_recvbatch_live, 1, __ATOMIC_RELAXED);
+                __atomic_fetch_sub(&ui_debug_batch_live, 1, __ATOMIC_RELAXED);
 #endif
                 free(b);
             }
@@ -1182,148 +1187,223 @@ ui_uring_submit_batch(ui_vCPU *v, unsigned count)
     ui_uring_enter(v->ring_fd, count, 0, IORING_ENTER_GETEVENTS);
 }
 
-int64_t
-ui_SendMMsg(int64_t fd, struct mmsghdr *msgvec, unsigned vlen, int64_t flags)
+/* ── Batch send/recv ──
+ * 一条消息一个 SQE，并行提交（不用 IOSQE_IO_LINK 串行化）。每个 CQE
+ * 的 user_data 指向自己的 op 槽（|2），drain 据此回填 msgvec[i].msg_len，
+ * 并区分每条消息的成功/失败。 */
+
+static int ui_mmsg_fallback(int64_t fd, struct mmsghdr *msgvec, unsigned vlen,
+                            int64_t flags, int is_send);
+static void ui_batch_put(struct ui_Batch *b);
+
+static struct ui_Batch *
+ui_batch_submit(ui_vCPU *v, int64_t fd, struct mmsghdr *msgvec,
+                unsigned vlen, int64_t flags, int is_send)
 {
-    ui_vCPU *v = ui_this_vcpu;
-    if (!v || !v->current) return (int)sendmmsg(fd, msgvec, vlen, flags);
-    if (ui_vcpu_ensure_ring(v) < 0) return (int)sendmmsg(fd, msgvec, vlen, flags);
-    if (vlen == 0) return 0;
+    if (vlen == 0)
+        return NULL;
 
     {
         unsigned head = *v->sq_head;
         unsigned used = *v->sq_tail - head;
-        if (used + vlen > *v->sq_ring_entries) {
+        if (used + vlen > *v->sq_ring_entries)
+        {
             ui_uring_enter(v->ring_fd, 0, 0, IORING_ENTER_GETEVENTS);
             ui_uring_drain(v);
         }
         head = *v->sq_head;
         if (*v->sq_tail - head + vlen > *v->sq_ring_entries)
-            goto fallback;
+            return NULL;
     }
 
-    ui_Goro *cur = v->current;
+    struct ui_Batch *b =
+        calloc(1, sizeof(*b) + (size_t)vlen * sizeof(b->ops[0]));
+    if (!b)
+        return NULL;
+
+    b->goro = v->current;
+    b->msgvec = msgvec;
+    b->total = vlen;
+    b->active = 1;
+    b->refs = 2;   /* caller + ring */
+    pthread_spin_init(&b->lock, PTHREAD_PROCESS_PRIVATE);
+#ifdef UI_DEBUG_RECVBATCH
+    __atomic_fetch_add(&ui_debug_batch_live, 1, __ATOMIC_RELAXED);
+#endif
+
     unsigned tail = *v->sq_tail;
     unsigned mask = *v->sq_ring_mask;
+    for (unsigned i = 0; i < vlen; i++)
+    {
+        b->ops[i].batch = b;
+        b->ops[i].index = i;
 
-    for (unsigned i = 0; i < vlen; i++) {
         struct io_uring_sqe *sqe = &v->sq_sqes[(tail + i) & mask];
         memset(sqe, 0, sizeof(*sqe));
-        sqe->opcode = IORING_OP_SENDMSG;
-        sqe->fd = fd;
+        sqe->opcode = is_send ? IORING_OP_SENDMSG : IORING_OP_RECVMSG;
+        sqe->fd = (int)fd;
         sqe->addr = (unsigned long)(uintptr_t)&msgvec[i].msg_hdr;
         sqe->len = 1;
         sqe->msg_flags = (unsigned)flags;
-
-        if (i + 1 < vlen) {
-            sqe->flags |= IOSQE_IO_LINK;
-            sqe->user_data = 0;
-        } else {
-            sqe->user_data = (uint64_t)(uintptr_t)cur;
-        }
+        sqe->user_data = (uint64_t)(uintptr_t)&b->ops[i] | 2;
     }
-
-    cur->io_pending = 1;
     ui_uring_submit_batch(v, vlen);
+    return b;
+}
 
-    cur->io_token++;  /* 接线代际令牌：新 I/O 世代（原为自指指针，从未被读取） */
-    ui_uring_drain(v);
-    if (!cur->io_pending)
-        return (int)cur->io_result;
+/* 挂起直到批量条件满足。want_all 把唤醒条件从“首个 CQE”切到“全部 CQE
+ * 收割完”。state 的写入在 b->lock 内，完成路径也在锁内做 CAS，故无丢唤醒。 */
+static int
+ui_batch_wait(ui_vCPU *v, struct ui_Batch *b, int want_all)
+{
+    ui_Goro *cur = v->current;
 
-    cur->state = UI_WAITING;
-    while (cur->io_pending) {
-        cur->state = UI_WAITING;
+    for (;;)
+    {
+        pthread_spin_lock(&b->lock);
+        if (want_all)
+            b->want_all = 1;
+        int ready = want_all ? (b->count == (int)b->total) : (b->count >= 1);
+        int result = b->ok > 0 ? b->ok : b->first_err;
+        if (!ready)
+            cur->state = UI_WAITING;
+        pthread_spin_unlock(&b->lock);
+
+        if (ready)
+            return result;
+
         ui_switch(&cur->rsp, v->sched_rsp);
         v = ui_this_vcpu;
-        if (v) ui_uring_drain(v);
+        if (v)
+            ui_uring_drain(v);
     }
+}
 
-    return (int)cur->io_result;
+/* 收到第一条后，把队列里已经就绪的报文一并收干。
+ * 用两段提交代替“提交 N 条再取消剩余”：取消是异步的，残留 CQE 可能在
+ * 调用方复用 msgvec 之后才落地；第二段带 MSG_DONTWAIT，全部立即完成，
+ * 返回时内核不会再碰这些缓冲。 */
+static int64_t
+ui_batch_recv_drain(ui_vCPU *v, int64_t fd, struct mmsghdr *msgvec,
+                    unsigned vlen, int64_t flags)
+{
+    if (vlen == 0)
+        return 0;
 
-fallback:
+    struct ui_Batch *b = ui_batch_submit(v, fd, msgvec, 1, flags, 0);
+    if (!b)
+        return ui_mmsg_fallback(fd, msgvec, 1, flags, 0);
+
+    int64_t n = ui_batch_wait(v, b, 1);
+    pthread_spin_lock(&b->lock);
+    b->active = 0;
+    pthread_spin_unlock(&b->lock);
+    ui_batch_put(b);
+
+    if (n <= 0 || vlen == 1)
+        return n;
+
+    /* 等待期间可能被 work stealing 迁走：后续提交用当前 vCPU 的环。 */
+    v = ui_this_vcpu;
+    if (!v || !v->current)
+        return n;
+
+    struct ui_Batch *b2 = ui_batch_submit(v, fd, msgvec + 1, vlen - 1,
+                                          flags | MSG_DONTWAIT, 0);
+    if (!b2)
+        return n;
+
+    int64_t n2 = ui_batch_wait(v, b2, 1);
+    pthread_spin_lock(&b2->lock);
+    b2->active = 0;
+    pthread_spin_unlock(&b2->lock);
+    ui_batch_put(b2);
+
+    /* 全部 EAGAIN 不是错误：就说明队列已空。 */
+    return n + (n2 > 0 ? n2 : 0);
+}
+
+/* 调用方引用用完后归还；最后一个引用（环或调用方）负责释放。 */
+static void
+ui_batch_put(struct ui_Batch *b)
+{
+    if (__atomic_sub_fetch(&b->refs, 1, __ATOMIC_ACQ_REL) == 0)
     {
-        int total = 0;
-        for (unsigned i = 0; i < vlen; i++) {
-            ssize_t ret = ui_SendMsg(fd, &msgvec[i].msg_hdr, flags);
-            if (ret < 0) return (int)ret;
-            msgvec[i].msg_len = (unsigned int)ret;
-            total++;
-        }
-        return total;
+        pthread_spin_destroy(&b->lock);
+#ifdef UI_DEBUG_RECVBATCH
+        __atomic_fetch_sub(&ui_debug_batch_live, 1, __ATOMIC_RELAXED);
+#endif
+        free(b);
     }
+}
+
+int64_t
+ui_SendMMsg(int64_t fd, struct mmsghdr *msgvec, unsigned vlen, int64_t flags)
+{
+    ui_vCPU *v = ui_this_vcpu;
+    if (!v || !v->current) {
+        int r = sendmmsg(fd, msgvec, vlen, (int)flags);
+        return r < 0 ? -errno : r;
+    }
+    if (ui_vcpu_ensure_ring(v) < 0) {
+        int r = sendmmsg(fd, msgvec, vlen, (int)flags);
+        return r < 0 ? -errno : r;
+    }
+    if (vlen == 0) return 0;
+
+    struct ui_Batch *b = ui_batch_submit(v, fd, msgvec, vlen, flags, 1);
+    if (!b) {
+        int r = sendmmsg(fd, msgvec, vlen, (int)flags);
+        return r < 0 ? -errno : r;
+    }
+
+    /* 发送没有“先返回”的意义：等全部 CQE，调用方的 msgvec 才可复用。 */
+    int result = ui_batch_wait(v, b, 1);
+
+    pthread_spin_lock(&b->lock);
+    b->active = 0;
+    pthread_spin_unlock(&b->lock);
+    ui_batch_put(b);
+    return result;
+}
+
+static int
+ui_mmsg_fallback(int64_t fd, struct mmsghdr *msgvec, unsigned vlen,
+                 int64_t flags, int is_send)
+{
+    int r = is_send ? sendmmsg(fd, msgvec, vlen, (int)flags)
+                    : recvmmsg(fd, msgvec, vlen, (int)flags, NULL);
+    return r < 0 ? -errno : r;
 }
 
 int64_t
 ui_RecvMMsg(int64_t fd, struct mmsghdr *msgvec, unsigned vlen, int64_t flags)
 {
     ui_vCPU *v = ui_this_vcpu;
-    if (!v || !v->current) return (int)recvmmsg(fd, msgvec, vlen, flags, NULL);
-    if (ui_vcpu_ensure_ring(v) < 0) return (int)recvmmsg(fd, msgvec, vlen, flags, NULL);
+    if (!v || !v->current) return ui_mmsg_fallback(fd, msgvec, vlen, flags, 0);
+    if (ui_vcpu_ensure_ring(v) < 0)
+        return ui_mmsg_fallback(fd, msgvec, vlen, flags, 0);
     if (vlen == 0) return 0;
 
-    {
-        unsigned head = *v->sq_head;
-        unsigned used = *v->sq_tail - head;
-        if (used + vlen > *v->sq_ring_entries) {
-            ui_uring_enter(v->ring_fd, 0, 0, IORING_ENTER_GETEVENTS);
-            ui_uring_drain(v);
-        }
-        head = *v->sq_head;
-        if (*v->sq_tail - head + vlen > *v->sq_ring_entries)
-            goto fallback;
-    }
+    /* MSG_PEEK：并行 op 会重复窥视同一报文；交给内核顺序处理。 */
+    if (flags & MSG_PEEK)
+        return ui_mmsg_fallback(fd, msgvec, vlen, flags, 0);
 
-    ui_Goro *cur = v->current;
-    unsigned tail = *v->sq_tail;
-    unsigned mask = *v->sq_ring_mask;
+    /* MSG_WAITFORONE：等第一条，随后非阻塞收干。 */
+    if (flags & MSG_WAITFORONE)
+        return ui_batch_recv_drain(v, fd, msgvec, vlen, flags);
 
-    for (unsigned i = 0; i < vlen; i++) {
-        struct io_uring_sqe *sqe = &v->sq_sqes[(tail + i) & mask];
-        memset(sqe, 0, sizeof(*sqe));
-        sqe->opcode = IORING_OP_RECVMSG;
-        sqe->fd = fd;
-        sqe->addr = (unsigned long)(uintptr_t)&msgvec[i].msg_hdr;
-        sqe->len = 1;
-        sqe->msg_flags = (unsigned)flags;
+    struct ui_Batch *b = ui_batch_submit(v, fd, msgvec, vlen, flags, 0);
+    if (!b)
+        return ui_mmsg_fallback(fd, msgvec, vlen, flags, 0);
 
-        if (i + 1 < vlen) {
-            sqe->flags |= IOSQE_IO_LINK;
-            sqe->user_data = 0;
-        } else {
-            sqe->user_data = (uint64_t)(uintptr_t)cur;
-        }
-    }
+    int result = ui_batch_wait(v, b, 1);
 
-    cur->io_pending = 1;
-    ui_uring_submit_batch(v, vlen);
-
-    cur->io_token++;  /* 接线代际令牌：新 I/O 世代（原为自指指针，从未被读取） */
-    ui_uring_drain(v);
-    if (!cur->io_pending)
-        return (int)cur->io_result;
-
-    cur->state = UI_WAITING;
-    while (cur->io_pending) {
-        cur->state = UI_WAITING;
-        ui_switch(&cur->rsp, v->sched_rsp);
-        v = ui_this_vcpu;
-        if (v) ui_uring_drain(v);
-    }
-
-    return (int)cur->io_result;
-
-fallback:
-    {
-        int total = 0;
-        for (unsigned i = 0; i < vlen; i++) {
-            ssize_t ret = ui_RecvMsg(fd, &msgvec[i].msg_hdr, flags);
-            if (ret < 0) break;
-            msgvec[i].msg_len = (unsigned int)ret;
-            total++;
-        }
-        return total;
-    }
+    pthread_spin_lock(&b->lock);
+    b->active = 0;
+    pthread_spin_unlock(&b->lock);
+    ui_batch_put(b);
+    return result;
 }
 
 int64_t
@@ -1332,106 +1412,6 @@ ui_RecvBatch(int64_t fd, struct mmsghdr *msgvec, unsigned vlen, int64_t flags) {
     if (!v || !v->current) return -1;
     if (ui_vcpu_ensure_ring(v) < 0) return -1;
     if (vlen == 0) return 0;
-    ui_vCPU *ring_v = v;
-
-    {
-        unsigned head = *v->sq_head;
-        unsigned used = *v->sq_tail - head;
-        if (used + vlen + 1 > *v->sq_ring_entries) {
-            ui_uring_enter(v->ring_fd, 0, 0, IORING_ENTER_GETEVENTS);
-            ui_uring_drain(v);
-        }
-        head = *v->sq_head;
-        if (*v->sq_tail - head + vlen + 1 > *v->sq_ring_entries)
-            return -1;
-    }
-
-    ui_Goro *cur = v->current;
-    unsigned tail = *v->sq_tail;
-    unsigned mask = *v->sq_ring_mask;
-
-    /* 堆分配：返回后残留 CQE（数据或 ECANCELED）仍带 &b|2 标签，
-     * 由 drain 在收割完该批全部 CQE 后释放（见 user_data&2 分支）。
-     * 放栈上则返回后即悬垂——use-after-scope / 错误唤醒。 */
-    struct ui_RecvBatch *b = calloc(1, sizeof(*b));
-    if (!b) return -1;
-#ifdef UI_DEBUG_RECVBATCH
-    __atomic_fetch_add(&ui_debug_recvbatch_live, 1, __ATOMIC_RELAXED);
-#endif
-    pthread_spin_init(&b->lock, PTHREAD_PROCESS_PRIVATE);
-    __atomic_store_n(&b->refs, 2, __ATOMIC_RELAXED);
-    b->goro = cur;
-    b->active = 1;
-    b->total = vlen;
-
-    for (unsigned i = 0; i < vlen; i++) {
-        struct io_uring_sqe *sqe = &v->sq_sqes[(tail + i) & mask];
-        memset(sqe, 0, sizeof(*sqe));
-        sqe->opcode = IORING_OP_RECVMSG;
-        sqe->fd = fd;
-        sqe->addr = (unsigned long)(uintptr_t)&msgvec[i].msg_hdr;
-        sqe->len = 1;
-        sqe->msg_flags = (unsigned)flags;
-        sqe->user_data = (uint64_t)(uintptr_t)b | 2;
-    }
-
-    cur->io_pending = 1;
-    ui_uring_submit_batch(v, vlen);
-
-    cur->io_token++;  /* 接线代际令牌：新 I/O 世代（原为自指指针，从未被读取） */
-    ui_uring_drain(v);
-    if (b->count == 0) {
-        cur->state = UI_WAITING;
-        while (b->count == 0 && cur->io_pending) {
-            cur->state = UI_WAITING;
-            ui_switch(&cur->rsp, v->sched_rsp);
-            v = ui_this_vcpu;
-            if (v) ui_uring_drain(v);
-        }
-    }
-
-    cur->io_pending = 0;  /* 批量完成走 &b|2 分支，从不清此标志——必须显式清除，
-                               否则 goro 带着在途标志退出、入池后成为 CQE ABA 种子 */
-
-    /* Cancel remaining pending operations（尽力而为，不等待其完成）。
-     * 取消请求以 user_data=0 提交，其 CQE 走 user_data==0 分支，
-     * 因此绝不置 io_pending（置了永远无人清除）。
-     * CANCEL_FD|CANCEL_ALL：按 fd 匹配并取消该 ring 上全部在途 RECVMSG；
-     * 每个被取消的 op 会以原 user_data 投递 ECANCELED CQE，供计数与释放。 */
-    /* Only the original ring owner may submit the cancel (SINGLE_ISSUER).
-     * If PinTo moved us, skip it: the stale CQEs still arrive on ring_v
-     * and the refcount frees b when the last one is reaped. */
-    if (v == ring_v && vlen > (unsigned)b->count)
-    {
-        /* 先腾出 SQE 槽位 */
-        ui_uring_enter(ring_v->ring_fd, 0, 0, IORING_ENTER_GETEVENTS);
-        ui_uring_drain(ring_v);
-        struct io_uring_sqe *sqe = ui_uring_get_sqe(ring_v);
-        if (sqe)
-        {
-            memset(sqe, 0, sizeof(*sqe));
-            sqe->opcode = IORING_OP_ASYNC_CANCEL;
-            sqe->fd = fd;
-            sqe->cancel_flags = IORING_ASYNC_CANCEL_FD |
-                                IORING_ASYNC_CANCEL_ALL;
-            sqe->user_data = 0;
-            ui_uring_submit(ring_v);
-        }
-    }
-
-    /* 不等残留 CQE：caller 与 ring 各持一个 reference，最后一个 CQE
-     * 或本调用者退出时释放。 */
-    pthread_spin_lock(&b->lock);
-    b->active = 0;
-    int got = b->count;
-    pthread_spin_unlock(&b->lock);
-    if (__atomic_sub_fetch(&b->refs, 1, __ATOMIC_ACQ_REL) == 0)
-    {
-        pthread_spin_destroy(&b->lock);
-#ifdef UI_DEBUG_RECVBATCH
-        __atomic_fetch_sub(&ui_debug_recvbatch_live, 1, __ATOMIC_RELAXED);
-#endif
-        free(b);
-    }
-    return got;
+    if (flags & MSG_PEEK) return -1;
+    return ui_batch_recv_drain(v, fd, msgvec, vlen, flags);
 }
