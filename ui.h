@@ -178,6 +178,7 @@ void   **ui_GoroLocalSlot(void);
 uint64_t ui_NewChan(size_t elem_size, unsigned int buf_cap);
 void     ui_ChanSend(uint64_t c, const void *val);
 void     ui_ChanRecv(uint64_t c, void *val);
+int      ui_ChanRecvOk(uint64_t c, void *val);  /* 0 = closed and empty */
 bool     ui_ChanTrySend(uint64_t c, const void *val);
 bool     ui_ChanTryRecv(uint64_t c, void *val);
 void     ui_ChanClose(uint64_t c);
