@@ -133,11 +133,13 @@ ui_ChanSend(uint64_t ch, const void *val)
     }
 }
 
-void
-ui_ChanRecv(uint64_t ch, void *val)
+/* 接收核心：返回 1 表示取到了值，0 表示 channel 已关闭且为空
+ * （此时 val 被清零，与 Go 的双值接收 ok=false 对应）。 */
+static int
+ui_chan_recv_impl(uint64_t ch, void *val)
 {
     ui_Chan *c = (ui_Chan *)(uintptr_t)ch;
-    if (!c) return;
+    if (!c) return 0;
 
     for (;;)
     {
@@ -179,7 +181,7 @@ ui_ChanRecv(uint64_t ch, void *val)
              * (Go goready(next=true) analog). */
             ui_wakeup_handoff(n->g);
             pthread_spin_unlock(&c->lock);
-            return;
+            return 1;
         }
 
         if (c->count > 0)
@@ -191,19 +193,19 @@ ui_ChanRecv(uint64_t ch, void *val)
             c->count--;
             ui_waitq_wake_one(&c->send_wait);
             pthread_spin_unlock(&c->lock);
-            return;
+            return 1;
         }
 
         if (c->closed)
         {
             pthread_spin_unlock(&c->lock);
             if (val) memset(val, 0, c->elem_size);
-            return;
+            return 0;
         }
 
         {
             ui_vCPU *v = ui_get_vcpu();
-            if (!v || !v->current) { pthread_spin_unlock(&c->lock); return; }
+            if (!v || !v->current) { pthread_spin_unlock(&c->lock); return 0; }
             ui_Goro *g = v->current;
             g->chan_recv_ptr = val;
             g->state = UI_WAITING;
@@ -213,10 +215,22 @@ ui_ChanRecv(uint64_t ch, void *val)
             /* Woken: check if handoff already completed */
             if (g->chan_handoff) {
                 g->chan_handoff = 0;
-                return;
+                return 1;
             }
         }
     }
+}
+
+void
+ui_ChanRecv(uint64_t ch, void *val)
+{
+    (void)ui_chan_recv_impl(ch, val);
+}
+
+int
+ui_ChanRecvOk(uint64_t ch, void *val)
+{
+    return ui_chan_recv_impl(ch, val);
 }
 
 bool

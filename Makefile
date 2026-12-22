@@ -189,6 +189,14 @@ $(BUILD_DIR)/test_lifo_slot: $(TEST_LIFO_SLOT_SRC) $(UI_SRC) $(UI_ASM) $(BUILD_D
 test-lifo-slot: $(BUILD_DIR)/test_lifo_slot
 	timeout $(TEST_TIMEOUT) ./$(BUILD_DIR)/test_lifo_slot
 
+TEST_CHANOK_SRC = tests/test_chan_recv_ok.c
+
+$(BUILD_DIR)/test_chan_recv_ok: $(TEST_CHANOK_SRC) $(UI_SRC) $(UI_ASM) $(BUILD_DIR)/start.o | $(BUILD_DIR)
+	$(CC) $(UI_CFLAGS) -I. -o $@ $^ $(LDFLAGS) $(_LIB)
+
+test-chan-recv-ok: $(BUILD_DIR)/test_chan_recv_ok
+	timeout $(TEST_TIMEOUT) ./$(BUILD_DIR)/test_chan_recv_ok
+
 $(BUILD_DIR)/test_stack_overflow: $(TEST_OVERFLOW_SRC) $(UI_SRC) $(UI_ASM) $(BUILD_DIR)/start.o | $(BUILD_DIR)
 	$(CC) $(UI_CFLAGS) -I. -o $@ $^ $(LDFLAGS) $(_LIB)
 
