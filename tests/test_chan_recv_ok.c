@@ -39,8 +39,23 @@ int main(void)
     CHECK(ui_ChanRecvOk(ch2, &x) == 1 && x == 2, "closed buffered #2");
     CHECK(ui_ChanRecvOk(ch2, &x) == 0 && x == 0, "closed drained");
 
+    /* Non-blocking variant. */
+    uint64_t ch3 = ui_NewChan(sizeof(int), 1);
+    int tv = 0, tok = -1;
+    CHECK(ui_ChanTryRecvOk(ch3, &tv, &tok) == false, "try empty would block");
+    int t1 = 9;
+    ui_ChanSend(ch3, &t1);
+    tok = -1;
+    CHECK(ui_ChanTryRecvOk(ch3, &tv, &tok) == true && tok == 1 && tv == 9,
+          "try value ok=1");
+    ui_ChanClose(ch3);
+    tok = -1;
+    CHECK(ui_ChanTryRecvOk(ch3, &tv, &tok) == true && tok == 0 && tv == 0,
+          "try closed ok=0");
+
     ui_ChanFree(ch);
     ui_ChanFree(ch2);
+    ui_ChanFree(ch3);
     ui_Fini();
 
     if (failed) { printf("chan recv ok: %d FAIL\n", failed); return 1; }

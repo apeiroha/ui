@@ -181,6 +181,7 @@ void     ui_ChanRecv(uint64_t c, void *val);
 int      ui_ChanRecvOk(uint64_t c, void *val);  /* 0 = closed and empty */
 bool     ui_ChanTrySend(uint64_t c, const void *val);
 bool     ui_ChanTryRecv(uint64_t c, void *val);
+bool     ui_ChanTryRecvOk(uint64_t c, void *val, int *ok);  /* *ok: got a real value */
 void     ui_ChanClose(uint64_t c);
 void     ui_ChanFree(uint64_t c);
 

@@ -256,10 +256,15 @@ ui_ChanTrySend(uint64_t ch, const void *val)
     return false;
 }
 
+/* 非阻塞接收并报告是否取到了真实值：
+ *   true  = 就绪（取到值，或 channel 已关闭且为空，此时 val 清零）
+ *   false = 暂时无数据（调用方稍后重试）
+ * ok 在取到值时置 1，closed 分支置 0（对应 Go 双值接收的 ok）。 */
 bool
-ui_ChanTryRecv(uint64_t ch, void *val)
+ui_ChanTryRecvOk(uint64_t ch, void *val, int *ok)
 {
     ui_Chan *c = (ui_Chan *)(uintptr_t)ch;
+    if (ok) *ok = 0;
     if (!c) return false;
 
     pthread_spin_lock(&c->lock);
@@ -272,6 +277,7 @@ ui_ChanTryRecv(uint64_t ch, void *val)
         c->read_idx++;
         c->count--;
         ui_waitq_wake_one(&c->send_wait);
+        if (ok) *ok = 1;
         pthread_spin_unlock(&c->lock);
         return true;
     }
@@ -285,6 +291,12 @@ ui_ChanTryRecv(uint64_t ch, void *val)
 
     pthread_spin_unlock(&c->lock);
     return false;
+}
+
+bool
+ui_ChanTryRecv(uint64_t ch, void *val)
+{
+    return ui_ChanTryRecvOk(ch, val, NULL);
 }
 
 void
