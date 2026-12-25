@@ -695,22 +695,38 @@ ui_io_submit_and_wait(ui_vCPU *v, struct io_uring_sqe *sqe)
      * completion here.  With DEFER_TASKRUN the CQE only becomes visible
      * once an io_uring_enter(GETEVENTS) runs the deferred task work, so
      * the loop re-checks TASKRUN each iteration and only enters the
-     * kernel when there is deferred work; otherwise it just pauses. */
+     * kernel when there is deferred work; otherwise it just pauses.
+     *
+     * Two guards bound the spin so it can never hurt other goroutines:
+     *   - the drain inside the loop can ready OTHER goros (same-vCPU
+     *     CQE wakeups insert into this runq; cross-vCPU wakers push the
+     *     standbyq), so re-check both after every drain/pause and yield
+     *     immediately instead of holding the vCPU hostage;
+     *   - with TASKRUN persistently raised (a CQE flood from other I/O
+     *     on this ring) each iteration would otherwise pay a syscall,
+     *     so cap the enter(GETEVENTS) count: past the cap the remaining
+     *     deferred work is left for the scheduler's next pass, which
+     *     re-enters on TASKRUN anyway. */
     if (cur->io_pending && ui_io_spin_iters &&
         ui_runq_empty(v) && !v->standbyq_head)
     {
+        uint32_t enters = 0;
         for (uint32_t i = 0; i < ui_io_spin_iters; i++)
         {
             if (!cur->io_pending)
                 break;
             if (ui_uring_taskrun_pending(v))
             {
+                if (++enters > UI_IO_SPIN_MAX_ENTERS)
+                    break;
                 ui_uring_enter(v->ring_fd, 0, 0, IORING_ENTER_GETEVENTS);
                 ui_uring_drain(v);
-                if (!cur->io_pending)
+                if (!cur->io_pending || !ui_runq_empty(v))
                     break;
                 continue;
             }
+            if (v->standbyq_head)
+                break;
             __builtin_ia32_pause();
         }
     }

@@ -95,6 +95,13 @@ extern uint32_t ui_yield_io_mask;
 #define UI_IO_SPIN_ITERS_DEFAULT  128
 extern uint32_t ui_io_spin_iters;
 
+/* Cap on io_uring_enter(GETEVENTS) calls inside the optimistic spin.
+ * Each enter is a syscall (~0.5-1us); with TASKRUN persistently raised
+ * (a CQE flood from other I/O on the ring) an uncapped spin would spend
+ * UI_IO_SPIN_ITERS syscalls before giving up.  Deferred work left on
+ * the cap is not lost: the scheduler re-enters on TASKRUN next pass. */
+#define UI_IO_SPIN_MAX_ENTERS     4
+
 /* Stack trim policy: what happens to a goroutine's stack pages when the
  * goroutine goes back to the pool.  The policy itself (and the public
  * API around it) lives in ui.h; this is only the internal state.
