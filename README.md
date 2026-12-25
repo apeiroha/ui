@@ -114,6 +114,7 @@ pair 三种模式，最后一种基于记录里内嵌的 baseline 和预先算�
 |------|------|------|-----|
 | `UI_NVCPUS` | vCPU 数量（1–64） | CPU 核数 | `ui_SetNVCPUs()`（须在 `ui_Init()` 前；之后再调返回 −1 且 `errno=EBUSY`） |
 | `UI_YIELD_IO_MASK` | 连续 I/O 完成每 N 次自愿让出，0 关闭 | 255 | `ui_SetYieldIOMask()` / `ui_GetYieldIOMask()` |
+| `UI_IO_SPIN_ITERS` | I/O 等待路径上的乐观自旋次数（仅在本 vCPU 无其他可运行 goro 时生效），0 关闭 | 128 | `ui_SetIOSpinIters()` / `ui_GetIOSpinIters()` |
 | `UI_IDLE_WAIT_MS` | 空闲 vCPU 的兜底唤醒超时（ms）。所有真实唤醒源都是事件驱动的，这个值只兜底“丢唤醒”，并直接决定空载 CPU | 100 | `ui_SetIdleWaitMs()` / `ui_GetIdleWaitMs()` |
 | `UI_STACK_TRIM` | 回收 goro 时栈页的归还方式：0 保留（**默认**，最快，RSS 按池上限增长）、1 `MADV_FREE`（延迟归还，内核在内存压力下回收）、2 `MADV_DONTNEED`（立即归还，RSS 最低） | 0 | `ui_SetStackTrimPolicy()` / `ui_GetStackTrimPolicy()` |
 | `UI_STACK_MEMORY_LIMIT` | goro 池可占用的栈内存上限（字节）。0 = 不限（速度优先）；非 0 且**未显式设过策略**时切到 `MADV_DONTNEED` 并给池封顶，超预算的栈直接归还内核。**只约束池，不含存活 goro 的栈** | 0 | `ui_SetStackMemoryLimit()` / `ui_StackMemoryLimit()` |

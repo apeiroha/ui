@@ -688,8 +688,36 @@ ui_io_submit_and_wait(ui_vCPU *v, struct io_uring_sqe *sqe)
      * ui_uring_drain will CAS io_pending 1→0 and set io_result.
      * Return immediately — no state change needed, the goro is still running. */
     ui_uring_drain(v);
+
+    /* Optimistic spin: I/O that completes microseconds after the inline
+     * drain would otherwise pay a full switch-out/switch-in round trip.
+     * Spin briefly while the vCPU has nothing else to run and catch the
+     * completion here.  With DEFER_TASKRUN the CQE only becomes visible
+     * once an io_uring_enter(GETEVENTS) runs the deferred task work, so
+     * the loop re-checks TASKRUN each iteration and only enters the
+     * kernel when there is deferred work; otherwise it just pauses. */
+    if (cur->io_pending && ui_io_spin_iters &&
+        ui_runq_empty(v) && !v->standbyq_head)
+    {
+        for (uint32_t i = 0; i < ui_io_spin_iters; i++)
+        {
+            if (!cur->io_pending)
+                break;
+            if (ui_uring_taskrun_pending(v))
+            {
+                ui_uring_enter(v->ring_fd, 0, 0, IORING_ENTER_GETEVENTS);
+                ui_uring_drain(v);
+                if (!cur->io_pending)
+                    break;
+                continue;
+            }
+            __builtin_ia32_pause();
+        }
+    }
+
     if (!cur->io_pending) {
-        /* Fast path: I/O completed inline, no yield.
+        /* Fast path: I/O completed inline or during the optimistic spin,
+         * no yield.
          * Yield every N completions for fairness (prevent I/O busy-loop from
          * starving other goros in cooperative scheduling). */
         if (ui_yield_io_mask && (++v->io_count & ui_yield_io_mask) == 0)

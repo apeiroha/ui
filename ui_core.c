@@ -21,6 +21,8 @@ __thread UI_TLS_MODEL ui_vCPU *ui_this_vcpu;
 /* I/O fairness yield mask: yield every (mask+1)th fast-path I/O.
  * 0 = disabled.  Override via env UI_YIELD_IO_MASK. */
 uint32_t ui_yield_io_mask = UI_YIELD_IO_MASK_DEFAULT;
+/* Optimistic spin budget in the I/O wait path; see ui_io.c. */
+uint32_t ui_io_spin_iters = UI_IO_SPIN_ITERS_DEFAULT;
 
 /* Lost-wakeup watchdog for the idle block.  Override via env
  * UI_IDLE_WAIT_MS; idle CPU is dominated by this value, since each
@@ -50,6 +52,8 @@ static int ui_stack_memory_limit_api_set;
 static int ui_nvcpus_api;
 static uint32_t ui_yield_io_mask_api;
 static int ui_yield_io_mask_api_set;
+static uint32_t ui_io_spin_iters_api;
+static int ui_io_spin_iters_api_set;
 static uint32_t ui_idle_wait_ms_api;
 static int ui_idle_wait_ms_api_set;
 
@@ -1269,6 +1273,20 @@ ui_GetYieldIOMask(void)
 }
 
 int64_t
+ui_SetIOSpinIters(uint32_t n) {
+    ui_io_spin_iters_api = n;
+    ui_io_spin_iters_api_set = 1;
+    ui_io_spin_iters = n;
+    return 0;
+}
+
+uint32_t
+ui_GetIOSpinIters(void)
+{
+    return ui_io_spin_iters;
+}
+
+int64_t
 ui_SetIdleWaitMs(uint32_t ms) {
     if (ms < 1)
     {
@@ -1382,10 +1400,13 @@ ui_Init(void)
 
     const char *env_yield = getenv("UI_YIELD_IO_MASK");
     if (env_yield) { int n = atoi(env_yield); if (n >= 0) ui_yield_io_mask = (uint32_t)n; }
+    const char *env_iospin = getenv("UI_IO_SPIN_ITERS");
+    if (env_iospin) { int n = atoi(env_iospin); if (n >= 0) ui_io_spin_iters = (uint32_t)n; }
     const char *env_idle = getenv("UI_IDLE_WAIT_MS");
     if (env_idle) { int n = atoi(env_idle); if (n >= 1) ui_idle_wait_ms = (uint32_t)n; }
-    /* Explicit API calls win over the environment for both. */
+    /* Explicit API calls win over the environment for all three. */
     if (ui_yield_io_mask_api_set) ui_yield_io_mask = ui_yield_io_mask_api;
+    if (ui_io_spin_iters_api_set) ui_io_spin_iters = ui_io_spin_iters_api;
     if (ui_idle_wait_ms_api_set) ui_idle_wait_ms = ui_idle_wait_ms_api;
     ui_check_map_count_limit();
     g_ui_sched.nvcpus = ncpus;

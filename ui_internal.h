@@ -86,6 +86,15 @@ struct ui_RecvMulti
 #define UI_YIELD_IO_MASK_DEFAULT  255   /* yield every 256th I/O */
 extern uint32_t ui_yield_io_mask;
 
+/* Optimistic spin before blocking in the synchronous I/O wait path
+ * (ui_io_submit_and_wait).  I/O that completes microseconds after
+ * submission would otherwise pay a full switch-out/switch-in round
+ * trip; spinning briefly while the vCPU has no other runnable work
+ * catches the common "just missed the inline completion" window.
+ * 0 = disabled.  Overridable via env UI_IO_SPIN_ITERS at ui_Init() time. */
+#define UI_IO_SPIN_ITERS_DEFAULT  128
+extern uint32_t ui_io_spin_iters;
+
 /* Stack trim policy: what happens to a goroutine's stack pages when the
  * goroutine goes back to the pool.  The policy itself (and the public
  * API around it) lives in ui.h; this is only the internal state.
