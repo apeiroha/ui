@@ -3,6 +3,7 @@
  *
  *   UI_NVCPUS         -> ui_SetNVCPUs()
  *   UI_YIELD_IO_MASK  -> ui_SetYieldIOMask() / ui_GetYieldIOMask()
+ *   UI_IO_SPIN_ITERS  -> ui_SetIOSpinIters() / ui_GetIOSpinIters()
  *   UI_IDLE_WAIT_MS   -> ui_SetIdleWaitMs() / ui_GetIdleWaitMs()
  *
  * The rule is: an explicit API call wins over the environment.  It is
@@ -32,12 +33,14 @@ main(void)
 
     /* ── defaults ── */
     check(ui_GetYieldIOMask() == 255, "default yield-I/O mask is 255");
+    check(ui_GetIOSpinIters() == 128, "default I/O spin is 128");
     check(ui_GetIdleWaitMs() == 100, "default idle wait is 100ms");
 
     /* ── the env is set to a different value for each, and the API must
      *    still win ── */
     setenv("UI_NVCPUS", "3", 1);
     setenv("UI_YIELD_IO_MASK", "111", 1);
+    setenv("UI_IO_SPIN_ITERS", "321", 1);
     setenv("UI_IDLE_WAIT_MS", "222", 1);
 
     /* ── validation ── */
@@ -52,11 +55,15 @@ main(void)
           "ui_SetIdleWaitMs rejects 0");
     check(ui_SetYieldIOMask(0) == 0 && ui_GetYieldIOMask() == 0,
           "ui_SetYieldIOMask accepts 0 (disables the mask)");
+    check(ui_SetIOSpinIters(0) == 0 && ui_GetIOSpinIters() == 0,
+          "ui_SetIOSpinIters accepts 0 (disables the spin)");
 
     /* ── the API values ── */
     check(ui_SetNVCPUs(2) == 0, "ui_SetNVCPUs accepts 2");
     check(ui_SetYieldIOMask(7) == 0 && ui_GetYieldIOMask() == 7,
           "ui_SetYieldIOMask is read back");
+    check(ui_SetIOSpinIters(64) == 0 && ui_GetIOSpinIters() == 64,
+          "ui_SetIOSpinIters is read back");
     check(ui_SetIdleWaitMs(50) == 0 && ui_GetIdleWaitMs() == 50,
           "ui_SetIdleWaitMs is read back");
 
@@ -69,6 +76,8 @@ main(void)
     check(ui_NVCPUs() == 2, "the API vCPU count overrides UI_NVCPUS");
     check(ui_GetYieldIOMask() == 7,
           "the API yield-I/O mask overrides UI_YIELD_IO_MASK");
+    check(ui_GetIOSpinIters() == 64,
+          "the API I/O spin overrides UI_IO_SPIN_ITERS");
     check(ui_GetIdleWaitMs() == 50,
           "the API idle wait overrides UI_IDLE_WAIT_MS");
 
@@ -78,6 +87,8 @@ main(void)
           "ui_SetNVCPUs is refused once the vCPUs exist");
     check(ui_SetIdleWaitMs(33) == 0 && ui_GetIdleWaitMs() == 33,
           "the idle wait can still be changed at runtime");
+    check(ui_SetIOSpinIters(99) == 0 && ui_GetIOSpinIters() == 99,
+          "the I/O spin can still be changed at runtime");
 
     ui_Fini();
 

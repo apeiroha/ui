@@ -71,23 +71,26 @@ size_t      ui_StackMemoryLimit(void);
 /* ── Runtime tuning ──
  *
  * Programmatic counterparts of the environment variables of the same
- * name (UI_NVCPUS, UI_YIELD_IO_MASK, UI_IDLE_WAIT_MS).  A value set
- * through the API wins over the environment, and over an earlier API
- * call; without either, the default applies.
+ * name (UI_NVCPUS, UI_YIELD_IO_MASK, UI_IO_SPIN_ITERS, UI_IDLE_WAIT_MS).
+ * A value set through the API wins over the environment, and over an
+ * earlier API call; without either, the default applies.
  *
  * ui_SetNVCPUs() must be called before ui_Init() - that is when the
  * vCPU threads are created - and returns -1 with errno=EBUSY if the
  * runtime is already running, rather than silently doing nothing.
  *
- * The other two may be called at any time and take effect from the
- * next scheduling decision.  There is no synchronisation between the
- * call and the vCPU threads reading the value; a plain store is fine
- * here because a thread that sees either the old or the new value is
+ * The others may be called at any time and take effect from the next
+ * scheduling decision.  There is no synchronisation between the call
+ * and the vCPU threads reading the value; a plain store is fine here
+ * because a thread that sees either the old or the new value is
  * behaving as documented.
  *
  *   YieldIOMask - give up the vCPU after every Nth I/O completion, so
  *                 that a goroutine draining completions in a loop does
  *                 not starve its own run queue.  0 disables it.
+ *   IOSpinIters - how many times the I/O wait path re-checks for a
+ *                 completion before parking.  Only when the vCPU has
+ *                 no other runnable goroutine; 0 disables the spin.
  *   IdleWaitMs  - how long a parked vCPU waits before re-checking for
  *                 work it was never told about.  Every real wake source
  *                 (cross-vCPU wakeup, I/O completion, sleepq deadline)
@@ -99,6 +102,8 @@ int64_t         ui_SetNVCPUs(int64_t n);
 
 int64_t         ui_SetYieldIOMask(uint32_t n);
 uint32_t    ui_GetYieldIOMask(void);
+int64_t         ui_SetIOSpinIters(uint32_t n);
+uint32_t    ui_GetIOSpinIters(void);
 int64_t         ui_SetIdleWaitMs(uint32_t ms);
 uint32_t    ui_GetIdleWaitMs(void);
 
