@@ -1843,6 +1843,15 @@ ui_NVCPUs(void)
     return g_ui_sched.nvcpus;
 }
 
+int64_t
+ui_LiveGoroCount(void)
+{
+    /* active_count is incremented once per accepted spawn and decremented
+     * once per recycle, on every ui_goro_recycle branch; pooled goros
+     * (including the Init warm pool) never pass through it. */
+    return atomic_load(&g_ui_sched.active_count);
+}
+
 void
 ui_Yield(void)
 {

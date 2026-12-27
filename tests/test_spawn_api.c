@@ -100,6 +100,24 @@ main(void)
         }
     }
 
+    /* ── 4. ui_LiveGoroCount observes the live set ── */
+    {
+        ui_Init();
+        /* The warm pool pre-allocates goroutines at Init; pooled goros are
+         * not live and must not be counted. */
+        check(ui_LiveGoroCount() == 0,
+              "ui_LiveGoroCount is 0 after Init (warm pool not counted)");
+        ui_Go(worker);
+        ui_Go(worker);
+        ui_Go(worker);
+        check(ui_LiveGoroCount() == 3,
+              "ui_LiveGoroCount counts spawned goroutines");
+        ui_Run();
+        check(ui_LiveGoroCount() == 0,
+              "ui_LiveGoroCount returns to 0 after all retire");
+        ui_Fini();
+    }
+
     printf("\n=== Results: %d passed, %d failed ===\n", passed, failed);
     return failed ? 1 : 0;
 }
