@@ -179,6 +179,10 @@ spawn 失败语义：
 静默丢弃一个任务对调用方的工作负载是正确性 bug。如果调用方能降级处理，用
 `ui_TryGo()` / `ui_TryGo1()`：成功返回 0 并回填 goro id，失败返回 -1 且 `errno` 被置为 `ENOMEM`。
 
+存活协程观测：`ui_LiveGoroCount()`（iroha：`ui.LiveGoroCount()`）返回当前存活的
+goro 数（已 spawn、尚未回收）。复用池里的 goro（含 Init 预分配的 256 个热池）**不**
+计入。用于泄漏监控与告警；返回的是瞬时快照（原子计数），并发 spawn 下不是稳定不变量。
+
 并发上限：每个 goro 栈约占 2 个 VMA（arena 为 `PROT_NONE`，每槽一个 guard 页把它切成两段），
 所以并发 goro 数受内核 `vm.max_map_count` 限制（默认 1048576，即约 52 万个并发 goro）。
 需要更多时调高该值：`sysctl vm.max_map_count=4194304`。

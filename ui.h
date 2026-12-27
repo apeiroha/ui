@@ -133,6 +133,13 @@ uint64_t ui_Go1OnSized(void *fn, uintptr_t arg, int64_t stack_size, int64_t vcpu
 
 int64_t  ui_NVCPUs(void);
 
+/* Number of goroutines that are alive right now: spawned and not yet
+ * recycled.  Goros sitting in the reuse pools (the UI_GORO_PREALLOC warm
+ * pool included) are NOT counted - only live ones.  Useful for monitoring
+ * and leak detection; the value is a point-in-time snapshot (an atomic
+ * counter), not a stable invariant across concurrent spawns. */
+int64_t  ui_LiveGoroCount(void);
+
 void     ui_Yield(void);
 void     ui_Sleep(unsigned int ms);
 void     ui_SleepUs(unsigned int us);
