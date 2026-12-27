@@ -869,8 +869,10 @@ ui_schedule(void)
      * cg->rsp holds the stack pointer it switched out with, so this is
      * a LOWER BOUND on the pages it touched, not the peak: a goroutine
      * that recursed and returned comes back near the top before it
-     * switches out.  It feeds the stack memory budget's estimate and
-     * nothing else - the trim always covers the committed region. */
+     * switches out (ui_stack_grow also records fault depth, covering
+     * the deep-then-unwind case).  It feeds the stack memory budget's
+     * estimate and nothing else - the trim always covers the committed
+     * region and the slot's true RW extent. */
     if (cg && cg->rsp && cg->stack_base)
     {
         uintptr_t sp = (uintptr_t)cg->rsp;
