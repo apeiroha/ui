@@ -6,8 +6,9 @@
  *
  *   - which madvise advice each policy produces,
  *   - how many madvise calls a recycle costs,
- *   - that the trim never touches more than the committed region (the
- *     low-water mark bounds it),
+ *   - that the trim covers the committed region and, on a reused arena
+ *     slot, the slot's true RW extent - and never more (the sliver
+ *     regression test at the bottom of this file),
  *   - that MADV_DONTNEED gives the pages back right away while
  *     MADV_FREE only marks them reclaimable.
  *
@@ -101,7 +102,7 @@ check_advice(ui_StackTrimPolicy policy, int want_calls, int want_advice,
           name);
 }
 
-/* ── The trim never reaches past the committed region ── */
+/* ── The trim covers the committed region (fresh slot: exact) ── */
 
 static void
 check_trim_bound(const char *name)
@@ -120,6 +121,10 @@ check_trim_bound(const char *name)
     one_spawn();
     ui_Fini();
 
+    /* A fresh (never grown, never reused) slot has slot_commit ==
+     * committed, so the trim extent is exactly the committed region.
+     * On reused slots the extent may be larger (stale RW from the
+     * previous tenant) - see check_sliver_regression below. */
     check(ui_debug_trim_len > 0 &&
               ui_debug_trim_len <= ui_debug_stack_committed,
           name);
@@ -238,6 +243,128 @@ check_resident(ui_StackTrimPolicy policy, int expect_returned, const char *name)
         check(kept < 128, name);
 }
 
+/* ── Stale slot extent regression (the sliver gap) ──
+ *
+ * A reused arena slot keeps the previous tenant's larger RW region
+ * (init skips the mprotect when slot_commit already covers it), and a
+ * tenant that recurses into that stale region faults on NOTHING, so its
+ * stack_committed stays small.  When the trim was bounded by
+ * committed, the pages the tenant touched inside the stale extent stayed
+ * resident under EVERY policy - measured: 672KB per slot under
+ * MADV_DONTNEED (the "lowest RSS" policy), invisible to the memory
+ * budget as well.  The fix: ui_stack_grow keeps slot_commit current and
+ * the trim covers max(committed, slot extent).
+ *
+ * Scenario (deterministic, mirrors the field report):
+ *   - budget 512KB + DONTNEED;
+ *   - UI_GORO_PREALLOC deep throwaways drain the warm pool; each yields
+ *     at its deepest frame so the budget's low-water mark (sampled at
+ *     switch-out) records the depth -> over budget -> DESTROYED -> slot
+ *     returned with the grown RW extent (~1MB) and an accurate
+ *     slot_commit;
+ *   - tenant S spawns in a second Run: pools are empty -> arena alloc ->
+ *     ctz picks a returned slot; S commits 128KB, touches ~917KB inside
+ *     the stale ~1MB RW region without faulting, and is recycled;
+ *   - mincore() asserts the sliver [top-800KB, top-128KB) is gone.
+ *
+ * Pre-fix this fails with ~168/168 pages resident; post-fix it must be 0.
+ */
+
+#define SLV_BUDGET       (512 * 1024)
+#define SLV_THROW_LEVELS 150      /* ~627KB touched: over budget -> destroy */
+#define SLV_S_LEVELS     220      /* ~917KB: inside the stale ~1MB RW extent */
+#define SLV_LO_KB        800      /* mincore range [top-800KB, top-128KB) */
+
+static void  *slv_base;
+static size_t slv_reserve, slv_committed;
+static int    slv_recorded;
+static volatile char slv_sink;
+
+/* Recurse like touch_stack, but yield at the deepest frame: the yield is
+ * what makes the throwaway report used > budget at recycle (stack_low is
+ * sampled at switch-out) so it is destroyed and its slot returned. */
+static void
+slv_deep_yield(int depth)
+{
+    volatile char buf[4096];
+    for (int i = 0; i < 4096; i += 64)
+        buf[i] = (char)(depth + i);
+    if (depth > 0)
+    {
+        slv_deep_yield(depth - 1);
+        slv_sink += buf[0];          /* used after the call: no tail call */
+    }
+    else
+        ui_Yield();                  /* park at max depth */
+}
+
+static void
+slv_throwaway(void)
+{
+    slv_deep_yield(SLV_THROW_LEVELS);
+}
+
+static void
+slv_tenant(void)
+{
+    ui_vCPU *v = ui_this_vcpu;
+    ui_Goro *g = v ? v->current : NULL;
+    if (g && !slv_recorded)
+    {
+        slv_base = g->stack_base;
+        slv_reserve = g->stack_reserve;
+        slv_committed = g->stack_committed;
+        slv_recorded = 1;
+    }
+    touch_stack(SLV_S_LEVELS);
+}
+
+static void
+check_sliver_regression(void)
+{
+    ui_SetStackTrimPolicy(UI_STACK_TRIM_DONTNEED);
+    ui_SetStackMemoryLimit(SLV_BUDGET);
+    if (ui_Init() != 0)
+    {
+        check(0, "sliver: ui_Init");
+        return;
+    }
+
+    for (int i = 0; i < UI_GORO_PREALLOC; i++)
+        ui_Go(slv_throwaway);
+    ui_Run();                  /* all throwaways destroyed, slots returned */
+
+    ui_Go(slv_tenant);         /* pools empty -> arena -> stale slot */
+    ui_Run();
+
+    /* Scenario precondition: S must never have faulted (committed stayed
+     * at the init size); if S had grown, the trim would cover its usage
+     * even without the slot-extent fix and the test would pass vacuously. */
+    check(slv_recorded && slv_committed < 256 * 1024,
+          "sliver scenario: tenant S never faulted (committed stayed small)");
+
+    if (slv_recorded)
+    {
+        char *top = (char *)slv_base + slv_reserve;
+        char *lo = top - (SLV_LO_KB * 1024);
+        char *hi = top - (128 * 1024);
+        size_t len = (size_t)(hi - lo);
+        size_t npages = len / 4096;
+        unsigned char *vec = calloc(npages, 1);
+        long resident = -1;
+        if (vec && mincore(lo, len, vec) == 0)
+        {
+            resident = 0;
+            for (size_t i = 0; i < npages; i++)
+                resident += (vec[i] & 1) ? 1 : 0;
+        }
+        free(vec);
+        check(resident == 0,
+              "sliver pages are released under DONTNEED (mincore == 0)");
+    }
+    ui_Fini();
+}
+
 int
 main(void)
 {
@@ -275,6 +402,8 @@ main(void)
      * one of those pages resident. */
     check_resident_deep(UI_STACK_TRIM_DONTNEED, 1,
                         "a goroutine that recursed deep has its pages returned");
+
+    check_sliver_regression();
 
     printf("\n=== Results: %d passed, %d failed ===\n", passed, failed);
     return failed ? 1 : 0;

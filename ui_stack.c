@@ -220,9 +220,11 @@ ui_stack_arenas_destroy(void)
  * workload goes from 364MB resident to 2.6MB under MADV_DONTNEED, at a
  * cost of a few percent on the shallow spawn path.
  *
- * The madvise range is the committed region (128KB by default, 32
- * pages); the cost is proportional to the pages that are actually
- * resident, since the kernel skips the rest. */
+ * The madvise range is the committed region, extended to the arena
+ * slot's true RW extent when that is larger (a reused slot keeps the
+ * previous tenant's bigger mprotect'd region - see ui_stack_trim_range);
+ * the cost is proportional to the pages that are actually resident,
+ * since the kernel skips the rest. */
 static void
 ui_stack_trim_range(ui_Goro *g, int advice)
 {
@@ -230,7 +232,29 @@ ui_stack_trim_range(ui_Goro *g, int advice)
         return;
     char *base = (char *)g->stack_base;
     char *top  = base + g->stack_reserve;
-    char *start = top - g->stack_committed;      /* committed region start */
+
+    /* Cover the slot's true RW extent, not just this tenant's committed
+     * size.  A reused arena slot keeps the previous tenant's larger
+     * mprotect'd region (ui_stack_init_arena skips the mprotect when
+     * slot_commit is already >= the new commit), and a tenant that
+     * recurses into that stale region faults on NOTHING, so its
+     * stack_committed stays small.  Bounding the trim by committed left
+     * those touched pages resident under every policy - measured: 672KB
+     * per slot under MADV_DONTNEED, invisible to the memory budget too.
+     * slot_commit is the record of the true extent; ui_stack_grow keeps
+     * it current.  Individual (non-arena) stacks have no slot: their
+     * committed size is exact. */
+    size_t extent = g->stack_committed;
+    if (g->stack_arena && g->stack_slot >= 0)
+    {
+        size_t sc = g->stack_arena->slot_commit[g->stack_slot];
+        if (sc > extent)
+            extent = sc;
+    }
+    if (extent > g->stack_reserve)
+        extent = g->stack_reserve;
+
+    char *start = top - (intptr_t)extent;
     if (start >= top)
         return;
 #ifdef UI_DEBUG_STACK_TRIM
@@ -344,6 +368,29 @@ ui_stack_grow(ui_Goro *g, void *fault_addr)
         return -1;
 
     g->stack_committed = new_committed;
+
+    /* The fault depth is the deepest point this goroutine has actually
+     * reached.  Feeding it into the low-water mark keeps the budget's
+     * estimate honest for goroutines that go deep and unwind before any
+     * switch-out samples them (the frames are gone by then, so
+     * switch-out sampling alone undercounts them to ~0). */
+    if (g->stack_low == 0 || (uintptr_t)fault_addr < g->stack_low)
+        g->stack_low = (uintptr_t)fault_addr;
+
+    /* Keep the arena's per-slot RW record in sync.  slot_commit drives
+     * both the mprotect decision at slot reuse and the trim extent, so
+     * a grow that does not update it leaves the slot's true RW extent
+     * stale-low and the next tenant's trim misses the pages it touches
+     * inside that extent.  The slot is private to this goroutine (not
+     * in free_mask): ui_stack_init_arena only touches slot_commit of
+     * slots it is allocating, under stack_arena_lock, and that cannot
+     * be this one - no lock needed. */
+    if (g->stack_arena && g->stack_slot >= 0)
+    {
+        size_t *sc = &g->stack_arena->slot_commit[g->stack_slot];
+        if (*sc < new_committed)
+            *sc = new_committed;
+    }
     return 0;
 }
 
