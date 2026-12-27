@@ -9,6 +9,9 @@
  *   - that the trim covers the committed region and, on a reused arena
  *     slot, the slot's true RW extent - and never more (the sliver
  *     regression test at the bottom of this file),
+ *   - that the memory budget counts fault-driven stack depth: a goro
+ *     that goes deep and unwinds before any park is accounted for by
+ *     its deepest fault, not pooled at used ~= 0,
  *   - that MADV_DONTNEED gives the pages back right away while
  *     MADV_FREE only marks them reclaimable.
  *
@@ -337,6 +340,15 @@ check_sliver_regression(void)
     ui_Go(slv_tenant);         /* pools empty -> arena -> stale slot */
     ui_Run();
 
+    /* F2 direct: the last trim in this test is tenant S's recycle -
+     * ui_Fini would overwrite the hook with its own hard trims, so
+     * assert here, before Fini.  With the slot-extent fix the range
+     * must exceed S's small committed size; without it the range
+     * equals committed and this fails even if the pages happened to
+     * be released some other way. */
+    check(ui_debug_trim_len > ui_debug_stack_committed,
+          "sliver: trim range extended beyond committed (slot extent)");
+
     /* Scenario precondition: S must never have faulted (committed stayed
      * at the init size); if S had grown, the trim would cover its usage
      * even without the slot-extent fix and the test would pass vacuously. */
@@ -362,6 +374,54 @@ check_sliver_regression(void)
         check(resident == 0,
               "sliver pages are released under DONTNEED (mincore == 0)");
     }
+    ui_Fini();
+}
+
+/* ── F3: the budget accounts for fault-driven stack depth ──
+ *
+ * stack_low is sampled at switch-out, which misses goroutines that go
+ * deep and unwind before any park: the frames are gone by the time they
+ * switch out, so switch-out sampling alone reports used ~= 0 and the
+ * budget would POOL a stack that actually consumed ~900KB.  Fix F3
+ * (ui_stack_grow) records the fault address, so the depth is captured
+ * at fault time and the budget sees it.
+ *
+ * Behavioral assertion: one goroutine touches ~917KB (default 128KB
+ * commit -> guaranteed fault/grow: 128K->260K->524K->1052K, no yield
+ * while deep), then exits and unwinds.  Under a 384KB budget:
+ *   with F3:    used ~= 524-528KB (deepest fault boundary) > budget
+ *               -> DESTROYED -> per-vCPU pool stays empty;
+ *   without F3: used ~= 4KB (exit-time rsp near the stack top)
+ *               -> POOLED -> pool count 1.
+ * Runs LAST: it pins UI_NVCPUS=1 through the process environment. */
+
+#define F3_BUDGET (384 * 1024)
+#define F3_LEVELS 220            /* ~917KB touched: faults, grows, unwinds */
+
+static void
+f3_worker(void)
+{
+    touch_stack(F3_LEVELS);
+}
+
+static void
+check_f3_budget_accounting(void)
+{
+    setenv("UI_NVCPUS", "1", 1);
+    ui_SetStackTrimPolicy(UI_STACK_TRIM_NONE);
+    ui_SetStackMemoryLimit(F3_BUDGET);
+    if (ui_Init() != 0)
+    {
+        check(0, "f3: ui_Init");
+        return;
+    }
+    ui_Go(f3_worker);
+    ui_Run();
+
+    check(g_ui_sched.vcpus[0].goro_pool_count == 0,
+          "f3: deep-then-unwound goro is destroyed, not pooled");
+    check(ui_stack_pool_bytes == 0,
+          "f3: pool byte accounting sees nothing (stack was dropped)");
     ui_Fini();
 }
 
@@ -404,6 +464,7 @@ main(void)
                         "a goroutine that recursed deep has its pages returned");
 
     check_sliver_regression();
+    check_f3_budget_accounting();
 
     printf("\n=== Results: %d passed, %d failed ===\n", passed, failed);
     return failed ? 1 : 0;
