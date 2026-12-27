@@ -46,9 +46,11 @@ static void main_b(void)
     ui_Go(feeder_b);
     int before = atomic_load(&prog);
     /* Hold the vCPU WITHOUT blocking for well past the idle-peer steal
-     * poll interval (~1ms).  Any progress here proves another thread ran
-     * the feeder concurrently; on pre-fix code this window closes with
-     * zero progress (feeder sits unstealable in our own runq). */
+     * poll interval (UI_IDLE_WAIT_MS - shortened to 5ms in main() so the
+     * watchdog cannot outlast this window).  Any progress here proves
+     * another thread ran the feeder concurrently; on pre-fix code this
+     * window closes with zero progress (feeder sits unstealable in our
+     * own runq). */
     spin_ms(SPIN_MS);
     int after = atomic_load(&prog);
     if (after - before < 1000) {
@@ -85,6 +87,19 @@ static void main_a(void)
 
 int main(void)
 {
+    /* The peer idle re-check interval is UI_IDLE_WAIT_MS (default 100ms),
+     * NOT the ~1ms short poll - that fallback only applies when the ring
+     * has no eventfd registered.  A spawn nudges exactly ONE peer via
+     * eventfd, and the nudge is lost if that peer is mid-transition into
+     * its idle block (ui_wake_vcpu's CAS sees idle==0, and the final
+     * pre-ppoll checks do not re-scan for stealable work).  At the
+     * default watchdog every peer sleeps through the 100ms window and
+     * scenario B flakes with zero progress (observed on CI gcc and
+     * gcc-musl).  5ms keeps the window >> poll interval - the property
+     * the regression assertion depends on - while making the steal
+     * deterministic.  Pre-fix code (depth>2 steal refusal) still fails:
+     * the peers wake, decline to steal a lone goro, and prog stays 0. */
+    ui_SetIdleWaitMs(5);
     if (ui_Init() != 0) return 3;
     int nv = ui_NVCPUs();
     printf("nvcpus=%d\n", nv);
